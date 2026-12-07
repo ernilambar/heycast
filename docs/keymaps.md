@@ -56,9 +56,10 @@ Join modifiers and one key with `+`: `cmd+shift+k`, `alt+space`, `ctrl+f1`.
   `home`, `end`, `pageup`, `pagedown`, `delete`, `backspace`,
   `forwarddelete`, punctuation marks and `f1`…`f20`.
 
-## Settings
+## Settings → Shortcuts
 
-"Settings…" in the menu-bar item lists every action with a recorder:
+The **Shortcuts** tab (Settings → Shortcuts in the menu-bar item) lists every
+action with a recorder:
 
 - **Change** captures the next key combination. A bare key or a shift-only
   combination is refused, because a global hotkey needs control, option or
@@ -67,21 +68,21 @@ Join modifiers and one key with `+`: `cmd+shift+k`, `alt+space`, `ctrl+f1`.
 - A shortcut owned by macOS (Spotlight, input sources, Mission Control,
   screenshots, …) or one whose registration failed is marked with a warning and
   a **Change shortcut** button. Registration success alone is not proof the key
-  is free, so the settings window compares against the system's reserved list
+  is free, so the Shortcuts tab compares against the system's reserved list
   as well.
 
 ## Rules
 
 - A missing action uses its default. Quarter commands have none.
 - `""` disables an action.
-- Unknown action names are ignored and listed in the Settings footer.
-- An invalid shortcut falls back to the action's default; its row in Settings
-  says so.
+- Unknown action names are ignored and listed in the footer.
+- An invalid shortcut falls back to the action's default; its row in the
+  Shortcuts tab says so.
 - A duplicate shortcut keeps the first action, in table order; the other row
-  shows it disabled and why. Settings refuses to record a duplicate.
-- A `config.json` that does not parse is never overwritten by Settings, and
-  the shortcuts already running stay in place until it is fixed.
+  shows it disabled and why. The Shortcuts tab refuses to record a duplicate.
+- A `config.json` that does not parse is never overwritten by the settings tabs,
+  and the shortcuts already running stay in place until it is fixed.
 - Registration fails when another app or a system shortcut owns the
-  combination. The failure is shown in Settings, not only in the log.
-- Changes apply immediately: the settings window writes `config.json` and the
+  combination. The failure is shown in the Shortcuts tab, not only in the log.
+- Changes apply immediately: the settings tabs write `config.json` and the
   app re-registers hotkeys in place. A hand edit is picked up the same way.

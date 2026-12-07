@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// What the About window shows. Reading the bundle is separated from the
+/// What the About tab shows. Reading the bundle is separated from the
 /// formatting so the version string is testable without a built app.
 struct AboutInfo: Equatable {
     let name: String
@@ -27,7 +27,7 @@ struct AboutInfo: Equatable {
     }
 }
 
-/// Compact About panel: icon, version and the project links. Heycast has no
+/// Compact About pane: icon, version and the project links. Heycast has no
 /// Dock icon or app menu, so this is the only place the version is shown.
 struct AboutView: View {
     let info: AboutInfo
@@ -38,6 +38,17 @@ struct AboutView: View {
     private static let license = URL(string: "https://github.com/ernilambar/heycast/blob/main/LICENSE")!
 
     var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 24)
+
+            content
+
+            Spacer(minLength: 24)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             VStack(spacing: 12) {
                 Image(nsImage: icon)
@@ -65,11 +76,7 @@ struct AboutView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-            // fullSizeContentView puts the traffic lights over the top-leading
-            // corner, so the icon starts below them.
-            .padding(.top, 44)
-
-            Spacer(minLength: 20)
+            .padding(.bottom, 20)
 
             Divider()
                 .padding(.horizontal, 40)
@@ -90,7 +97,6 @@ struct AboutView: View {
                 .foregroundStyle(.tertiary)
                 .padding(.vertical, 10)
         }
-        .frame(width: 340, height: 380)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .frame(maxWidth: 360)
     }
 }

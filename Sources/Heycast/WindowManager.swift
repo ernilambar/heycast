@@ -36,7 +36,7 @@ enum WindowCoordinates {
 @MainActor
 final class WindowManager {
     /// Called when a window command is blocked because Accessibility is not
-    /// granted, so the owner can send the user to the permission wizard.
+    /// granted, so the owner can open the Permissions tab.
     var onAccessibilityMissing: (() -> Void)?
 
     /// One frame per window, overwritten by every layout action: undo is a

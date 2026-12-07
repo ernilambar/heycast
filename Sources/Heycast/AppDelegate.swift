@@ -4,15 +4,9 @@ import Dispatch
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    /// Written only when the wizard is finished, not when it opens, so "Set Up
-    /// Later" leaves the setup unfinished. `make reset-permissions` clears it.
-    private static let wizardShownKey = "setup.wizard.shown"
-
     private let palette = PaletteController()
-    private let permissions = PermissionWizardController()
-    private let about = AboutController()
     private let windowManager = WindowManager()
-    private var settings: SettingsController?
+    private var main: MainWindowController?
     private var hotKeyControllers: [KeymapAction: HotKeyController] = [:]
     private var keymap: Keymap?
     private var snippetsDirectory: URL?
@@ -22,46 +16,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pendingConfigApply: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        configureSettings()
+        configureMainWindow()
         installStatusItem()
 
-        palette.onAccessibilityMissing = { [weak self] in self?.permissions.show() }
+        palette.onAccessibilityMissing = { [weak self] in self?.main?.show(.permissions) }
         palette.onCommand = { [weak self] command in self?.performCommand(command) }
-        windowManager.onAccessibilityMissing = { [weak self] in self?.permissions.show() }
+        windowManager.onAccessibilityMissing = { [weak self] in self?.main?.show(.permissions) }
 
         // Resolve config, register hot keys and start the snippet expander.
-        // The wizard is not opened here: Accessibility is only needed for
-        // snippets and window commands, so it is offered at first use.
+        // Accessibility is only needed for snippets and window commands, so
+        // the permissions tab is offered at first use.
         applyConfig()
         startConfigWatcher()
     }
 
-    /// The wizard sends the user to System Settings; retry the tap when they
-    /// return so a new Accessibility grant takes effect without a relaunch.
+    /// The Permissions tab sends the user to System Settings; retry the tap
+    /// when they return so a new Accessibility grant takes effect without a
+    /// relaunch.
     func applicationDidBecomeActive(_ notification: Notification) {
         snippetExpander?.startIfNeeded()
-        // Returning from System Settings → Login Items must show the new
-        // approval state, not the one from before the user left.
-        settings?.refresh()
+        // Returning from System Settings → Login Items or Accessibility must
+        // show the new state, not the one from before the user left.
+        main?.refreshSettings()
+        main?.refreshPermissions()
     }
 
-    private func configureSettings() {
-        let settings = SettingsController(
-            snippetsDirectory: { [weak self] in
-                self?.snippetsDirectory ?? SupportDirectory.defaultSnippets
-            },
-            registrationIssues: { [weak self] in
-                self?.registrationIssues() ?? [:]
-            },
-            onApply: { [weak self] in
-                self?.applyConfig()
-            }
-        )
-        // Finishing the wizard is the only thing that marks setup complete.
-        permissions.onFinish = {
-            UserDefaults.standard.set(true, forKey: Self.wizardShownKey)
+    private func configureMainWindow() {
+        let snippetsDirectory: () -> URL = { [weak self] in
+            self?.snippetsDirectory ?? SupportDirectory.defaultSnippets
         }
-        self.settings = settings
+        let registrationIssues: () -> [KeymapAction: String] = { [weak self] in
+            self?.registrationIssues() ?? [:]
+        }
+        let onApply: () -> Void = { [weak self] in
+            self?.applyConfig()
+        }
+
+        main = MainWindowController(
+            snippetsDirectory: snippetsDirectory,
+            registrationIssues: registrationIssues,
+            onApply: onApply
+        )
     }
 
     // MARK: - Config
@@ -78,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // A typo in a hand edit must not re-register the defaults over
             // the user's shortcuts; keep what is running until it is fixed.
             guard keymap == nil else {
-                settings?.refresh()
+                main?.refreshSettings()
                 return
             }
             config = AppConfig()
@@ -100,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         snippetExpander?.startIfNeeded()
 
-        settings?.refresh()
+        main?.refreshSettings()
     }
 
     /// Watches the support folder rather than the file: an atomic save replaces
@@ -159,7 +154,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func makeSnippetExpander(directory: URL) -> SnippetExpander {
         SnippetExpander(directory: directory) { [weak self] in
             guard let self else { return false }
-            return !self.palette.isVisible && !self.permissions.isVisible
+            return !self.palette.isVisible && !(self.main?.isVisible ?? false)
         }
     }
 
@@ -201,8 +196,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Registration failures, surfaced in the settings window instead of only
-    /// in the log.
+    /// Registration failures, surfaced in the main window instead of only in
+    /// the log.
     private func registrationIssues() -> [KeymapAction: String] {
         var issues: [KeymapAction: String] = [:]
         for (action, controller) in hotKeyControllers {
@@ -269,9 +264,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Automation grant and opens no prompt.
             run("/usr/bin/pmset", arguments: ["sleepnow"])
         case .openPermissions:
-            permissions.show()
+            main?.show(.permissions)
         case .openConfig:
-            settings?.editConfig()
+            main?.editConfig()
         }
     }
 
@@ -404,14 +399,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openSettings() {
-        settings?.show()
+        main?.show(.general)
     }
 
     @objc private func openPermissions() {
-        permissions.show()
+        main?.show(.permissions)
     }
 
     @objc private func openAbout() {
-        about.show()
+        main?.show(.about)
     }
 }

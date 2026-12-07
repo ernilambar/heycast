@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.7 - 2026-12-07
+- Changed: Settings, Permissions and About share one tabbed window; the Permissions tab replaces the setup wizard.
+
 ## 0.2.6 - 2026-11-24
 - Changed: macOS 15 or later is now required.
 - Fixed: Settings no longer flags shortcuts disabled or rebound in macOS System Settings.

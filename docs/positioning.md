@@ -7,7 +7,7 @@
 > account.
 
 Say it exactly this way everywhere a one-liner is needed: the README, the About
-window, the Homebrew cask `desc`, the GitHub repository description and the
+tab, the Homebrew cask `desc`, the GitHub repository description and the
 first line of a release announcement. A shorter form is allowed only when space
 forces it, and then it is the first clause:
 
@@ -27,8 +27,8 @@ add an extension surface the product deliberately does not have.
 
 ## What the sentence promises
 
-- **Menu bar, not a window.** No Dock icon, no main window, nothing to launch
-  from Launchpad. It is already running.
+- **Menu bar, not a window.** No Dock icon, no window at launch, nothing to
+  launch from Launchpad. It is already running.
 - **One shortcut.** The palette is the front door. A second shortcut, snippets,
   and a small set of window shortcuts are the whole surface.
 - **Everyday work, not developer work.** Apps, snippets and window layouts

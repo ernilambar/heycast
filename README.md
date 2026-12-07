@@ -30,8 +30,9 @@ everything with `brew uninstall --zap --cask heycast`.
 
 ## Use
 
-- Click the menu-bar item, left or right, for Settings, "Permissions…" and the
-  Window submenu.
+- Click the menu-bar item, left or right, for Settings, "Permissions…",
+  "About Heycast" and the Window submenu. Settings, Permissions and About open
+  one window and jump to their tab.
 - `↑`/`↓` moves, `↩` opens the selected app, pastes the snippet or runs the
   command, `esc` closes. On a row, `⌘↩` reveals the file, `⌥⌘C` copies its
   path, `⌥⌘B` copies an app's bundle identifier.
@@ -59,10 +60,15 @@ Nilambar Sharma
 
 ## Settings
 
-Settings records shortcuts, picks the snippets folder and turns Launch at Login
-on or off. Changes apply immediately. "Use Default" clears a custom snippets
-folder; the folder itself is created automatically, so keep it empty for no
-snippets. "Edit Config…" opens `config.json` for keys without a UI.
+The menu-bar item's Settings, Permissions and About items open one window with
+five tabs: General, Shortcuts, Snippets, Permissions and About. Selecting an
+item switches to its tab instead of opening another window.
+
+The settings tabs record shortcuts, pick the snippets folder and turn Launch at
+Login on or off. Changes apply immediately. "Use Default" clears a custom
+snippets folder; the folder itself is created automatically, so keep it empty
+for no snippets. The shared footer has "Reveal" and "Edit Config…"; the latter
+opens `config.json` for keys without a UI.
 
 All files live in `~/Library/Application Support/net.nilambar.heycast/`; the
 only config keys so far are `keymaps` (empty string disables an action) and
@@ -77,8 +83,15 @@ any network access it contains.
 ## Permissions
 
 One grant: **Accessibility**, for pasting/expanding snippets and moving other
-windows. It is requested lazily on first snippet or window use, never at
-launch; "Permissions…" reopens the setup window.
+windows. The Permissions tab shows the current status and offers **Ask for
+Access** or **Open System Settings**. It is opened the first time a blocked
+snippet paste or window command needs the grant, never at launch, and from
+"Permissions…" in the menu-bar item.
+
+If Heycast is running outside `/Applications`, the tab warns to move it before
+granting: macOS ties Accessibility and Login Items to the bundle path, so a
+later move invalidates the grant. Typed-keyword expansion has no failure
+callback, so it waits silently until the grant exists.
 
 ## License
 

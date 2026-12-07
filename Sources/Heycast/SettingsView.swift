@@ -1,51 +1,41 @@
 import AppKit
 import SwiftUI
 
-/// Settings window content. Everything writes through `SettingsModel`, which
-/// saves `config.json` and asks the app to re-register hotkeys in place.
-struct SettingsView: View {
-    @ObservedObject var model: SettingsModel
+// MARK: - Tab scaffold
 
-    private static let snippetsDocs = URL(string: "https://github.com/ernilambar/heycast/blob/main/docs/snippets.md")!
+/// One settings tab: the pane's content scrolls while the config status and
+/// footer actions stay pinned to the bottom.
+struct SettingsPane<Content: View>: View {
+    @ObservedObject var model: SettingsModel
+    private let content: Content
+
+    init(model: SettingsModel, @ViewBuilder content: () -> Content) {
+        self.model = model
+        self.content = content()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-
-            Divider()
-
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    generalSection
-                    snippetsSection
-                    shortcutSection
-                }
-                .padding(.horizontal, 22)
-                .padding(.vertical, 18)
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 18)
             }
 
             Divider()
 
-            footer
+            SettingsFooter(model: model)
         }
-        .frame(width: 580, height: 640)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(nsColor: .windowBackgroundColor))
     }
+}
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Heycast Settings")
-                .font(.system(size: 20, weight: .semibold))
-            Text("Shortcuts, snippets and login. Changes apply immediately.")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 22)
-        .padding(.top, 36)
-        .padding(.bottom, 16)
-    }
+private struct SettingsFooter: View {
+    @ObservedObject var model: SettingsModel
 
-    private var footer: some View {
+    var body: some View {
         HStack(alignment: .center, spacing: 10) {
             if let errorMessage = model.errorMessage {
                 Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
@@ -75,12 +65,16 @@ struct SettingsView: View {
         .padding(.horizontal, 22)
         .padding(.vertical, 10)
     }
+}
 
-    // MARK: - Shortcuts
+// MARK: - Shortcuts
 
-    private var shortcutSection: some View {
+struct ShortcutsSettingsPane: View {
+    @ObservedObject var model: SettingsModel
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Shortcuts")
+            SectionTitle("Shortcuts")
 
             if model.hasIssues {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -164,12 +158,18 @@ struct SettingsView: View {
         .padding(.vertical, 9)
         .contentShape(Rectangle())
     }
+}
 
-    // MARK: - Snippets
+// MARK: - Snippets
 
-    private var snippetsSection: some View {
+struct SnippetsSettingsPane: View {
+    @ObservedObject var model: SettingsModel
+
+    private static let snippetsDocs = URL(string: "https://github.com/ernilambar/heycast/blob/main/docs/snippets.md")!
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Snippets")
+            SectionTitle("Snippets")
 
             HStack(spacing: 12) {
                 Text(model.snippetsPath)
@@ -209,12 +209,16 @@ struct SettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
+}
 
-    // MARK: - General
+// MARK: - General
 
-    private var generalSection: some View {
+struct GeneralSettingsPane: View {
+    @ObservedObject var model: SettingsModel
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("General")
+            SectionTitle("General")
 
             VStack(alignment: .leading, spacing: 6) {
                 Toggle(
@@ -249,8 +253,18 @@ struct SettingsView: View {
             )
         }
     }
+}
 
-    private func sectionTitle(_ title: String) -> some View {
+// MARK: - Section heading
+
+private struct SectionTitle: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
         Text(title)
             .font(.system(size: 11, weight: .semibold))
             .textCase(.uppercase)

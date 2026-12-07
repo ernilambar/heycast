@@ -31,7 +31,7 @@ no prefix, `>` grammar or separate mode.
 | Command | Does |
 |---|---|
 | `Sleep` | Sleeps the Mac (runs `/usr/bin/pmset sleepnow`) |
-| `Open Permissions` | Opens the Accessibility setup window |
+| `Open Permissions` | Opens the window on the Permissions tab |
 | `Open Config` | Opens `config.json` in the default editor |
 
 - Commands are matched by name with the same tiers as applications.

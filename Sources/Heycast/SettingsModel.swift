@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import Combine
 
-/// Backs the settings window. `config.json` stays the source of truth: every
+/// Backs the settings tabs. `config.json` stays the source of truth: every
 /// change is written atomically and applied immediately, and the rows are
 /// rebuilt from the file the same way the app resolves it at launch.
 @MainActor
