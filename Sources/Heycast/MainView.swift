@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The single window's tab bar. Settings panes are live; the permission and
-/// about panes are filled in by their refactors.
+/// The single window's tab bar. Each tab hosts its pane; the window itself
+/// stays fixed and is never rebuilt.
 struct MainView: View {
     @ObservedObject var model: MainViewModel
 
@@ -38,7 +38,7 @@ struct MainView: View {
                 }
                 .tag(MainTab.permissions)
 
-            placeholder(.about)
+            AboutView(info: model.about, icon: model.icon)
                 .tabItem {
                     Label(MainTab.about.title, systemImage: MainTab.about.symbol)
                 }
@@ -49,12 +49,5 @@ struct MainView: View {
         .padding(.top, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private func placeholder(_ tab: MainTab) -> some View {
-        Text(tab.title)
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
