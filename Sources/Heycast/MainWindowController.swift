@@ -40,6 +40,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 final class MainViewModel: ObservableObject {
     @Published var tab: MainTab = .general
     let settings: SettingsModel
+    let permissions = PermissionsModel()
     let about: AboutInfo
     let icon: NSImage
 
@@ -87,6 +88,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         model.tab = tab
         let window = self.window ?? makeWindow()
         refreshSettings()
+        refreshPermissions()
         window.makeKeyAndOrderFront(nil)
         // `activate()` alone is ignored when a background launch (open, a
         // build script) has no user intent behind it.
@@ -98,6 +100,11 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     /// Re-reads `config.json` after an external edit or a hotkey re-register.
     func refreshSettings() {
         model.settings.reload()
+    }
+
+    /// Re-reads TCC state after returning from System Settings.
+    func refreshPermissions() {
+        model.permissions.refresh()
     }
 
     /// Seeds and opens `config.json` for keys without a UI. The palette

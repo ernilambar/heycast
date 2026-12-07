@@ -1,8 +1,8 @@
 import AppKit
 import ApplicationServices
 
-/// TCC state for a single privacy permission, collapsed to what the wizard
-/// can display and act on.
+/// TCC state for a single privacy permission, collapsed to what the
+/// Permissions tab can display and act on.
 enum PermissionStatus {
     case granted
     case denied
@@ -12,7 +12,7 @@ enum PermissionStatus {
     var isGranted: Bool { self == .granted }
 }
 
-/// The macOS permissions the wizard walks through.
+/// The macOS permissions the app asks for.
 ///
 /// Only grants a shipped or committed feature needs belong here. Today that is
 /// Accessibility alone: snippets paste by synthesizing ⌘V into the app in
@@ -60,7 +60,7 @@ enum Permission: String, CaseIterable, Identifiable {
     func status() -> PermissionStatus {
         if AXIsProcessTrusted() { return .granted }
         // The API has no "not determined" state; remember whether the consent
-        // prompt was already shown so the wizard can tell "not asked" from
+        // prompt was already shown so the tab can tell "not asked" from
         // "denied".
         return wasRequested ? .denied : .notDetermined
     }
@@ -88,7 +88,7 @@ enum Permission: String, CaseIterable, Identifiable {
         NSWorkspace.shared.open(url)
     }
 
-    /// Label for the primary button on a permission step.
+    /// Label for the primary button on a permission row.
     func actionLabel(for status: PermissionStatus) -> String {
         canPrompt && status == .notDetermined ? "Ask for Access" : "Open System Settings"
     }

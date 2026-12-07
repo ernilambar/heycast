@@ -32,7 +32,7 @@ struct MainView: View {
             }
             .tag(MainTab.snippets)
 
-            placeholder(.permissions)
+            PermissionsView(model: model.permissions)
                 .tabItem {
                     Label(MainTab.permissions.title, systemImage: MainTab.permissions.symbol)
                 }

@@ -3,20 +3,20 @@ import Testing
 
 @testable import Heycast
 
-@Suite struct PermissionWizardModelTests {
-    @Test func moveStepOnlyOutsideApplications() {
+@Suite struct PermissionsModelTests {
+    @Test func moveWarningOnlyOutsideApplications() {
         #expect(
-            !PermissionWizardModel.needsMoveToApplications(
+            !PermissionsModel.needsMoveToApplications(
                 for: URL(fileURLWithPath: "/Applications/Heycast.app")
             )
         )
         #expect(
-            PermissionWizardModel.needsMoveToApplications(
+            PermissionsModel.needsMoveToApplications(
                 for: URL(fileURLWithPath: "/Users/someone/Downloads/Heycast.app")
             )
         )
         #expect(
-            PermissionWizardModel.needsMoveToApplications(
+            PermissionsModel.needsMoveToApplications(
                 for: URL(fileURLWithPath: "/Users/someone/Code/heycast/dist/Heycast.app")
             )
         )
