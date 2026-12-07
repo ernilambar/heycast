@@ -1,49 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// Content of the legacy settings window. It composes the same panes the main
-/// window's settings tabs use; the app switches to those tabs in a later step.
-struct SettingsView: View {
-    @ObservedObject var model: SettingsModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-
-            Divider()
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    GeneralSettingsPane(model: model)
-                    SnippetsSettingsPane(model: model)
-                    ShortcutsSettingsPane(model: model)
-                }
-                .padding(.horizontal, 22)
-                .padding(.vertical, 18)
-            }
-
-            Divider()
-
-            SettingsFooter(model: model)
-        }
-        .frame(width: 580, height: 640)
-        .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Heycast Settings")
-                .font(.system(size: 20, weight: .semibold))
-            Text("Shortcuts, snippets and login. Changes apply immediately.")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 22)
-        .padding(.top, 36)
-        .padding(.bottom, 16)
-    }
-}
-
 // MARK: - Tab scaffold
 
 /// One settings tab: the pane's content scrolls while the config status and

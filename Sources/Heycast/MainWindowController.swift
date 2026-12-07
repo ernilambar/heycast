@@ -128,6 +128,9 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.backgroundColor = .windowBackgroundColor
         window.contentViewController = NSHostingController(rootView: MainView(model: model))
+        // Assigning a hosting controller resizes the window to the root view's
+        // fitting size; restore the fixed content size the plan specifies.
+        window.setContentSize(NSSize(width: 640, height: 620))
         window.delegate = self
         window.center()
 

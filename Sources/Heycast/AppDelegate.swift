@@ -5,10 +5,8 @@ import Dispatch
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let palette = PaletteController()
-    private let about = AboutController()
     private let windowManager = WindowManager()
     private var main: MainWindowController?
-    private var settings: SettingsController?
     private var hotKeyControllers: [KeymapAction: HotKeyController] = [:]
     private var keymap: Keymap?
     private var snippetsDirectory: URL?
@@ -18,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var pendingConfigApply: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        configureWindows()
+        configureMainWindow()
         installStatusItem()
 
         palette.onAccessibilityMissing = { [weak self] in self?.main?.show(.permissions) }
@@ -39,11 +37,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         snippetExpander?.startIfNeeded()
         // Returning from System Settings → Login Items or Accessibility must
         // show the new state, not the one from before the user left.
-        refreshSettings()
+        main?.refreshSettings()
         main?.refreshPermissions()
     }
 
-    private func configureWindows() {
+    private func configureMainWindow() {
         let snippetsDirectory: () -> URL = { [weak self] in
             self?.snippetsDirectory ?? SupportDirectory.defaultSnippets
         }
@@ -54,21 +52,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.applyConfig()
         }
 
-        settings = SettingsController(
-            snippetsDirectory: snippetsDirectory,
-            registrationIssues: registrationIssues,
-            onApply: onApply
-        )
         main = MainWindowController(
             snippetsDirectory: snippetsDirectory,
             registrationIssues: registrationIssues,
             onApply: onApply
         )
-    }
-
-    private func refreshSettings() {
-        settings?.refresh()
-        main?.refreshSettings()
     }
 
     // MARK: - Config
@@ -85,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // A typo in a hand edit must not re-register the defaults over
             // the user's shortcuts; keep what is running until it is fixed.
             guard keymap == nil else {
-                refreshSettings()
+                main?.refreshSettings()
                 return
             }
             config = AppConfig()
@@ -107,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         snippetExpander?.startIfNeeded()
 
-        refreshSettings()
+        main?.refreshSettings()
     }
 
     /// Watches the support folder rather than the file: an atomic save replaces
@@ -208,8 +196,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Registration failures, surfaced in the settings window instead of only
-    /// in the log.
+    /// Registration failures, surfaced in the main window instead of only in
+    /// the log.
     private func registrationIssues() -> [KeymapAction: String] {
         var issues: [KeymapAction: String] = [:]
         for (action, controller) in hotKeyControllers {
@@ -278,7 +266,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .openPermissions:
             main?.show(.permissions)
         case .openConfig:
-            settings?.editConfig()
+            main?.editConfig()
         }
     }
 
@@ -411,7 +399,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openSettings() {
-        settings?.show()
+        main?.show(.general)
     }
 
     @objc private func openPermissions() {
@@ -419,6 +407,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openAbout() {
-        about.show()
+        main?.show(.about)
     }
 }

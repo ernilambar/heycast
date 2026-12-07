@@ -27,7 +27,7 @@ final class PaletteController: NSObject, NSWindowDelegate {
     private var activationTimeout: DispatchWorkItem?
 
     /// Called when a paste is blocked because Accessibility is not granted,
-    /// so the owner can send the user to the permission wizard.
+    /// so the owner can open the Permissions tab.
     var onAccessibilityMissing: (() -> Void)?
 
     /// Runs a built-in palette command. The owner supplies the behaviour; the

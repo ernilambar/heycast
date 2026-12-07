@@ -18,7 +18,7 @@ make test              # unit tests (Swift Testing)
 make bundle            # release .app, -macos-arm64.zip and SHA256SUMS under dist/
 make bundle-release    # the same bundle, signing with the release identity only
 make stop              # quit a running instance
-make reset-permissions # clear TCC answers + the setup-complete flag
+make reset-permissions # clear TCC answers
 make dev-cert          # one-time: stable signing identity so grants survive rebuilds
 make release-cert      # one-time: the "Heycast" identity that signs every release
 make clean
@@ -51,9 +51,9 @@ menu title. `AppConfig.resolvedKeymap()` resolves configured bindings, rejects
 invalid and duplicate combinations, and yields the `Keymap` that
 `AppDelegate` registers through one `HotKeyController` per action.
 `AppDelegate.applyConfig()` repeats that resolution whenever `config.json`
-changes (the settings window writes it atomically, and a directory watcher
+changes (the settings tabs write it atomically, and a directory watcher
 catches hand edits), re-registering only when the keymap actually differs.
-`SystemShortcuts` lists the combinations macOS owns; the settings window shows
+`SystemShortcuts` lists the combinations macOS owns; the Shortcuts tab shows
 those conflicts and any `RegisterEventHotKey` failure with a Change action.
 
 To add a command (window management, for example): add a `KeymapAction` case,
@@ -90,9 +90,12 @@ The app needs one grant today: **Accessibility**, used for inline snippet
 expansion and for typing ⌘V into the app in front after the palette copies a
 snippet body.
 
-The setup window does not open at launch. It opens the first time a snippet or
-window command needs Accessibility, and from "Permissions…" in the menu-bar
-item; the setup-complete flag is written only when the wizard is finished.
+The main window does not open at launch. The Permissions tab shows the grant's
+status and is selected the first time a snippet or window command is blocked
+without Accessibility, and from "Permissions…" in the menu-bar item. Statuses
+refresh when the app becomes active, because grants are changed in System
+Settings. There is no setup-complete flag; the Permissions tab is the single
+setup surface.
 
 - The global hotkeys need no grant: Carbon `RegisterEventHotKey` is delivered
   by the window server.
@@ -127,8 +130,8 @@ item; the setup-complete flag is written only when the wizard is finished.
 - Screen Recording and Full Disk Access only take effect after relaunching.
   macOS offers "Quit & Reopen" for screen recording; full disk access is
   granted by adding the app with `+` in the pane.
-- `make reset-permissions` runs `tccutil reset All <bundle id>` and forgets
-  the setup-complete flag.
+- `make reset-permissions` runs `tccutil reset All <bundle id>` for the
+  release and `.dev` identifiers.
 
 ## Testing a pull request
 
@@ -344,11 +347,13 @@ tag, linking to `CHANGELOG.md` for the details.
 Sources/Heycast/
   HeycastApp.swift       @main entry, accessory activation policy
   AppDelegate.swift      status-bar item, config menu, panel lifecycle
+  MainWindowController.swift  one window, tab selection, shared models
+  MainView.swift         tab bar and tab content
   SupportDirectory.swift Application Support namespace, file locations
   AppConfig.swift        config.json loading, keymap resolution, snippets path
   Keymap.swift           keymap actions, defaults, resolved shortcut map
   HotKey.swift           hotkey parsing, display, serialization and menu key equivalent
-  SystemShortcuts.swift  shortcuts macOS already owns, checked by the settings window
+  SystemShortcuts.swift  shortcuts macOS already owns, checked by the Shortcuts tab
   StatusBarIcon.swift    template H mark for the menu-bar item
   PaletteController.swift NSPanel configuration, placement, resize, row actions, commands
   PaletteView.swift      SwiftUI palette content, scope, results list + model
@@ -364,16 +369,13 @@ Sources/Heycast/
   WindowAction.swift     window layouts and target-screen choice
   WindowManager.swift    AX coordinate flips, window moves, one-step undo
   SettingsModel.swift    settings rows, hotkey recorder, atomic config writes
-  SettingsView.swift     settings window content
-  SettingsController.swift  settings window lifecycle
+  SettingsView.swift     General, Shortcuts and Snippets panes + config footer
   Clipboard.swift        pasteboard snapshot restored after a snippet paste
   Toast.swift            transient failure message that never takes focus
-  Permission.swift       TCC permissions: status checks, requests, panes
-  PermissionWizardModel.swift  wizard steps, refresh on app activation
-  PermissionWizardView.swift   wizard pages + summary
-  PermissionWizardController.swift  setup window lifecycle
-  AboutView.swift        About panel content and version formatting
-  AboutController.swift  About window lifecycle
+  Permission.swift       TCC permissions: status checks, requests, actions
+  PermissionsModel.swift permission statuses and consent requests
+  PermissionsView.swift  inline permission rows and move warning
+  AboutView.swift        About pane and version formatting
 Resources/Info.plist     LSUIElement, bundle metadata, version
 Resources/release-identity.txt  designated requirement every release must match
 Resources/AppIcon.svg    app icon source, 1024x1024
