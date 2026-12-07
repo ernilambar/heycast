@@ -1,21 +1,48 @@
 import AppKit
 import SwiftUI
 
-/// The single window's tab bar. Panes are filled in by the settings,
-/// permissions and about refactors; the tab selection and window chrome stay
-/// stable across them.
+/// The single window's tab bar. Settings panes are live; the permission and
+/// about panes are filled in by their refactors.
 struct MainView: View {
     @ObservedObject var model: MainViewModel
 
     var body: some View {
         TabView(selection: $model.tab) {
-            ForEach(MainTab.allCases) { tab in
-                placeholder(tab)
-                    .tabItem {
-                        Label(tab.title, systemImage: tab.symbol)
-                    }
-                    .tag(tab)
+            SettingsPane(model: model.settings) {
+                GeneralSettingsPane(model: model.settings)
             }
+            .tabItem {
+                Label(MainTab.general.title, systemImage: MainTab.general.symbol)
+            }
+            .tag(MainTab.general)
+
+            SettingsPane(model: model.settings) {
+                ShortcutsSettingsPane(model: model.settings)
+            }
+            .tabItem {
+                Label(MainTab.shortcuts.title, systemImage: MainTab.shortcuts.symbol)
+            }
+            .tag(MainTab.shortcuts)
+
+            SettingsPane(model: model.settings) {
+                SnippetsSettingsPane(model: model.settings)
+            }
+            .tabItem {
+                Label(MainTab.snippets.title, systemImage: MainTab.snippets.symbol)
+            }
+            .tag(MainTab.snippets)
+
+            placeholder(.permissions)
+                .tabItem {
+                    Label(MainTab.permissions.title, systemImage: MainTab.permissions.symbol)
+                }
+                .tag(MainTab.permissions)
+
+            placeholder(.about)
+                .tabItem {
+                    Label(MainTab.about.title, systemImage: MainTab.about.symbol)
+                }
+                .tag(MainTab.about)
         }
         // fullSizeContentView puts the traffic lights over the top-leading
         // corner, so the tab bar starts below them.
