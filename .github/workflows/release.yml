@@ -87,13 +87,32 @@ jobs:
             exit 1
           fi
 
+      # The body is the released version's CHANGELOG bullets plus a compare
+      # link, nothing else. Pinned exactly like the validate step above.
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          app_name="$(plutil -extract CFBundleName raw -o - Resources/Info.plist)"
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          notes="$(npx --yes @nilambar/flatlog@2.0.1 get-release-notes "$version")"
+          [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
+
+          # The current tag has no release yet, so releases/latest is the one
+          # before it. This skips prereleases and drafts and is wrong for a
+          # backport release cut from an old tag.
+          previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
+
+          {
+            printf '%s\n' "$notes"
+            if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
+              printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' \
+                "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME"
+            fi
+          } > "$RUNNER_TEMP/release-notes.md"
+
           gh release create "$GITHUB_REF_NAME" \
             dist/Heycast-macos-arm64.zip \
             dist/SHA256SUMS \
             --title "$GITHUB_REF_NAME" \
-            --notes "$app_name $GITHUB_REF_NAME. Release notes: [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
+            --notes-file "$RUNNER_TEMP/release-notes.md"
