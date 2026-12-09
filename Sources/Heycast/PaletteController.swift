@@ -1,7 +1,6 @@
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
-import Combine
 import SwiftUI
 
 /// Borderless floating panel that can take keyboard focus without dragging
@@ -17,7 +16,6 @@ final class PaletteController: NSObject, NSWindowDelegate {
     private let model = PaletteModel()
     private let panel: PalettePanel
     private var keyMonitor: Any?
-    private var cancellables = Set<AnyCancellable>()
     /// The app to hand focus back to when a snippet is pasted or a window
     /// command runs, captured before opening the palette activates Heycast.
     private(set) var previousApplication: NSRunningApplication?
@@ -37,7 +35,7 @@ final class PaletteController: NSObject, NSWindowDelegate {
     override init() {
         let size = NSSize(
             width: PaletteControllerLayout.width,
-            height: PaletteControllerLayout.height(for: 0)
+            height: PaletteControllerLayout.height
         )
         panel = PalettePanel(
             contentRect: NSRect(origin: .zero, size: size),
@@ -65,16 +63,6 @@ final class PaletteController: NSObject, NSWindowDelegate {
             )
         )
         panel.setContentSize(size)
-
-        model.$results
-            .map(\.count)
-            .removeDuplicates()
-            .sink { [weak self] count in
-                MainActor.assumeIsolated {
-                    self?.resizePanel(forResultCount: count)
-                }
-            }
-            .store(in: &cancellables)
 
         // Scan once at launch so the first palette open already has results;
         // every open rescans in the background.
@@ -368,17 +356,6 @@ final class PaletteController: NSObject, NSWindowDelegate {
     }
 
     // MARK: - Layout
-
-    /// Grows and shrinks with the result list while keeping the top edge put.
-    private func resizePanel(forResultCount count: Int) {
-        let height = PaletteControllerLayout.height(for: count)
-        guard abs(panel.frame.height - height) > 0.5 else { return }
-
-        let top = panel.frame.maxY
-        let x = panel.frame.minX
-        panel.setContentSize(NSSize(width: PaletteControllerLayout.width, height: height))
-        panel.setFrameOrigin(NSPoint(x: x, y: top - height))
-    }
 
     /// Centers horizontally on the screen under the pointer, a fifth of the
     /// way down from the top edge (launcher-style placement).

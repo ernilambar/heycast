@@ -186,7 +186,7 @@ struct PaletteView: View {
         .padding(.vertical, PaletteControllerLayout.verticalPadding)
         .frame(
             width: PaletteControllerLayout.width,
-            height: PaletteControllerLayout.height(for: model.results.count),
+            height: PaletteControllerLayout.height,
             alignment: .topLeading
         )
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
@@ -221,7 +221,7 @@ struct PaletteView: View {
                         }
                     }
                     .scrollIndicators(.visible)
-                    .frame(height: resultAreaHeight)
+                    .frame(height: PaletteControllerLayout.resultAreaHeight)
                     .onChange(of: model.query) {
                         guard let selected = model.selected else { return }
                         proxy.scrollTo(selected.id, anchor: .top)
@@ -235,7 +235,7 @@ struct PaletteView: View {
                 }
             }
         }
-        .frame(height: resultAreaHeight, alignment: .top)
+        .frame(height: PaletteControllerLayout.resultAreaHeight, alignment: .top)
     }
 
     private var footer: some View {
@@ -252,10 +252,6 @@ struct PaletteView: View {
         }
         .frame(height: PaletteControllerLayout.footerHeight)
         .padding(.top, PaletteControllerLayout.footerSpacing)
-    }
-
-    private var resultAreaHeight: CGFloat {
-        PaletteControllerLayout.resultAreaHeight(for: model.results.count)
     }
 
     /// Only the actions that work for the selected row are advertised; a
@@ -395,18 +391,16 @@ enum PaletteControllerLayout {
     static let footerHeight: CGFloat = 16
     static let maxVisibleRows = 7
 
-    static func resultAreaHeight(for count: Int) -> CGFloat {
-        CGFloat(min(max(count, 1), maxVisibleRows)) * rowHeight
-    }
+    /// Fixed so the panel never resizes while typing.
+    static let resultAreaHeight = CGFloat(maxVisibleRows) * rowHeight
 
-    static func height(for count: Int) -> CGFloat {
+    static let height: CGFloat =
         verticalPadding * 2
             + searchHeight
             + dividerSpacing
             + 1
             + listPadding * 2
-            + resultAreaHeight(for: count)
+            + resultAreaHeight
             + footerSpacing
             + footerHeight
-    }
 }

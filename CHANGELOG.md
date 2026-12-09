@@ -1,5 +1,8 @@
 # Changelog
 
+## X.X.X - YYYY-MM-DD
+- Changed: The palette keeps a fixed height instead of resizing as results change.
+
 ## 0.2.7 - 2026-12-07
 - Changed: Settings, Permissions and About share one tabbed window; the Permissions tab replaces the setup wizard.
 
