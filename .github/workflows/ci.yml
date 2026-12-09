@@ -36,7 +36,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate changelog
         run: npx --yes @nilambar/flatlog@2 validate
       - name: Run unit tests
@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 30
     environment: release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Import signing identity
         env:
