@@ -22,7 +22,7 @@ jobs:
     # app, and a rotated identity silently revokes their Accessibility grant.
     environment: release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Node 22 ships with the runner image; npx below needs no setup step.
 
