@@ -116,3 +116,12 @@ jobs:
             dist/SHA256SUMS \
             --title "$GITHUB_REF_NAME" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      # Runs after the release exists so the cask can download its assets. Needs
+      # a token with workflow scope on ernilambar/homebrew-tap.
+      - name: Bump Homebrew tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          gh workflow run bump.yml --repo ernilambar/homebrew-tap \
+            -f formula=heycast -f kind=cask -f version="${GITHUB_REF_NAME#v}"
