@@ -302,10 +302,14 @@ final class SettingsModel: ObservableObject {
 
     /// `~/Documents/snippets` instead of an absolute path, matching what
     /// `config.json` accepts.
-    private static func displayPath(_ url: URL) -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
+    /// Only a whole path component counts: `/Users/ann2` is not under
+    /// `/Users/ann`, and `~2` would name another user's home.
+    static func displayPath(
+        _ url: URL,
+        home: String = FileManager.default.homeDirectoryForCurrentUser.path
+    ) -> String {
         let path = url.standardizedFileURL.path
-        guard path.hasPrefix(home) else { return path }
+        guard path == home || path.hasPrefix(home + "/") else { return path }
         return "~" + path.dropFirst(home.count)
     }
 }

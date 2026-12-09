@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -44,5 +45,15 @@ private func snippet(_ keyword: String) -> Snippet {
         #expect(index.count == 1)
         #expect(index.maxKeywordLength == 4)
         #expect(index.expansion(for: "anything") == nil)
+    }
+
+    @MainActor @Test func optionTypesTextButCommandAndControlDoNot() {
+        #expect(!SnippetExpander.isShortcut([]))
+        #expect(!SnippetExpander.isShortcut([.maskShift]))
+        #expect(!SnippetExpander.isShortcut([.maskAlternate]))
+        #expect(!SnippetExpander.isShortcut([.maskAlternate, .maskShift]))
+        #expect(SnippetExpander.isShortcut([.maskCommand]))
+        #expect(SnippetExpander.isShortcut([.maskControl]))
+        #expect(SnippetExpander.isShortcut([.maskAlternate, .maskCommand]))
     }
 }

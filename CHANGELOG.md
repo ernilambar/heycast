@@ -2,6 +2,10 @@
 
 ## X.X.X - YYYY-MM-DD
 - Changed: The palette keeps a fixed height instead of resizing as results change.
+- Changed: Edit Config seeds config.json listing every action but setting none, so defaults stay current.
+- Fixed: Snippet keywords with characters typed using Option, like @ on many non-US layouts, now expand.
+- Fixed: A snippet or window command run while Heycast's window is in front no longer goes to an earlier app.
+- Fixed: Settings no longer shows a snippets folder under a similarly named home folder as another user's path.
 
 ## 0.2.7 - 2026-12-07
 - Changed: Settings, Permissions and About share one tabbed window; the Permissions tab replaces the setup wizard.

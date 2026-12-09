@@ -106,19 +106,15 @@ private func temporaryDirectory() throws -> URL {
         let file = directory.appendingPathComponent("config.json")
         #expect(try AppConfig.prepareForEditing(at: file) == file)
         let seeded = AppConfig.load(from: file)
-        #expect(seeded.snippetsDirectory != nil)
-        #expect(seeded.keymaps == [
-            "palette": "alt+space",
-            "snippets": "alt+shift+space",
-            "window.left": "ctrl+alt+left",
-            "window.right": "ctrl+alt+right",
-            "window.top": "ctrl+alt+up",
-            "window.bottom": "ctrl+alt+down",
-            "window.maximize": "ctrl+alt+return",
-            "window.center": "ctrl+alt+c",
-        ])
+        // Nothing pinned, so a future release can change any default.
+        #expect(seeded.snippetsDirectory == nil)
+        #expect(seeded.keymaps == [:])
         #expect(seeded.resolvedKeymap() == .default)
-        #expect(try String(contentsOf: file, encoding: .utf8).contains("_comment"))
+        let text = try String(contentsOf: file, encoding: .utf8)
+        #expect(text.contains("_comment"))
+        for action in KeymapAction.allCases {
+            #expect(text.contains(action.rawValue))
+        }
 
         try #"{"snippetsDirectory":"custom"}"#
             .write(to: file, atomically: true, encoding: .utf8)

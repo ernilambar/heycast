@@ -250,6 +250,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func targetApplicationForWindows() -> NSRunningApplication? {
         let frontmost = NSWorkspace.shared.frontmostApplication
         if frontmost == nil || frontmost?.bundleIdentifier == Bundle.main.bundleIdentifier {
+            // With Settings in front, the palette's target is from an
+            // earlier open and no longer what the user is looking at.
+            if !palette.isVisible, main?.isVisible ?? false { return nil }
             return palette.previousApplication
         }
         return frontmost

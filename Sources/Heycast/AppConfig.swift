@@ -213,30 +213,16 @@ extension AppConfig {
     }
 
     /// `_comment` is ignored by the decoder; it documents the real keys in
-    /// the file a user will see first.
+    /// the file a user will see first. Nothing is set: a seeded default
+    /// would pin today's shortcut or folder against a future release.
     private static func template() throws -> Data {
-        let snippets = SupportDirectory.defaultSnippets.path
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let displayPath = snippets.hasPrefix(home)
-            ? "~" + String(snippets.dropFirst(home.count))
-            : snippets
-
+        let actions = KeymapAction.allCases.map(\.rawValue).joined(separator: ", ")
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(
             ConfigTemplate(
-                comment: "Bind commands under keymaps by action name; an empty string disables one. Window commands are window.left, window.right, window.top, window.bottom, window.topLeft, window.topRight, window.bottomLeft, window.bottomRight, window.maximize and window.center. snippetsDirectory is optional. The Settings window edits this file; changes apply immediately.",
-                keymaps: [
-                    "palette": "alt+space",
-                    "snippets": "alt+shift+space",
-                    "window.left": "ctrl+alt+left",
-                    "window.right": "ctrl+alt+right",
-                    "window.top": "ctrl+alt+up",
-                    "window.bottom": "ctrl+alt+down",
-                    "window.maximize": "ctrl+alt+return",
-                    "window.center": "ctrl+alt+c",
-                ],
-                snippetsDirectory: displayPath
+                comment: "Bind commands under keymaps by action name, e.g. \"window.left\": \"ctrl+alt+left\"; an empty string disables one, and an action left out keeps its default. Actions: \(actions). snippetsDirectory is optional and defaults to the snippets folder next to this file. The Settings window edits this file; changes apply immediately.",
+                keymaps: [:]
             )
         )
     }
@@ -254,11 +240,9 @@ extension AppConfig {
 private struct ConfigTemplate: Encodable {
     let comment: String
     let keymaps: [String: String]
-    let snippetsDirectory: String
 
     enum CodingKeys: String, CodingKey {
         case comment = "_comment"
         case keymaps
-        case snippetsDirectory
     }
 }

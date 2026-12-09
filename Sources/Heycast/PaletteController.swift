@@ -86,9 +86,14 @@ final class PaletteController: NSObject, NSWindowDelegate {
     }
 
     func show(scope: PaletteScope = .all) {
-        let frontmost = NSWorkspace.shared.frontmostApplication
-        if frontmost?.bundleIdentifier != Bundle.main.bundleIdentifier {
-            previousApplication = frontmost
+        // Switching scope over an open palette keeps its target. Opened while
+        // Heycast's own window is in front, there is none: an app left from
+        // an earlier open must not receive the paste.
+        if !isVisible {
+            let frontmost = NSWorkspace.shared.frontmostApplication
+            previousApplication = frontmost?.bundleIdentifier == Bundle.main.bundleIdentifier
+                ? nil
+                : frontmost
         }
         activeScope = scope
         model.reset(scope: scope)

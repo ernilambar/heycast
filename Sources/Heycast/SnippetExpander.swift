@@ -166,14 +166,17 @@ final class SnippetExpander {
 
         guard let nsEvent = NSEvent(cgEvent: event) else { return }
         let flags = event.flags
-        guard flags.intersection([.maskCommand, .maskControl, .maskAlternate]).isEmpty else {
+        guard !Self.isShortcut(flags) else {
             buffer.removeAll()
             return
         }
 
         let keyCode = CGKeyCode(nsEvent.keyCode)
         if keyCode == CGKeyCode(kVK_Delete) {
-            if !buffer.isEmpty {
+            // ⌥⌫ deletes a word, not one character.
+            if flags.contains(.maskAlternate) {
+                buffer.removeAll()
+            } else if !buffer.isEmpty {
                 buffer.removeLast()
             }
             return
@@ -260,6 +263,12 @@ final class SnippetExpander {
                 previousClipboard.restore(ifChangeCountIs: snippetChangeCount)
             }
         }
+    }
+
+    /// ⌘ and ⌃ make a shortcut, not text. ⌥ does not: many layouts type
+    /// `@`, `[` or `|` with it, and those can be part of a keyword.
+    static func isShortcut(_ flags: CGEventFlags) -> Bool {
+        !flags.intersection([.maskCommand, .maskControl]).isEmpty
     }
 
     fileprivate func reenableTap() {

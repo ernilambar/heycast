@@ -118,4 +118,11 @@ import Testing
         #expect(model.issues[.palette]?.contains("ctl+space") == true)
         #expect(model.configWarning?.contains("bogus") == true)
     }
+
+    @Test func displayPathAbbreviatesOnlyTheHomeFolder() {
+        let home = "/Users/ann"
+        #expect(SettingsModel.displayPath(URL(fileURLWithPath: "/Users/ann/snips"), home: home) == "~/snips")
+        #expect(SettingsModel.displayPath(URL(fileURLWithPath: "/Users/ann"), home: home) == "~")
+        #expect(SettingsModel.displayPath(URL(fileURLWithPath: "/Users/ann2/snips"), home: home) == "/Users/ann2/snips")
+    }
 }
