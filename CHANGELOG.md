@@ -1,6 +1,6 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 0.2.8 - 2026-12-09
 - Changed: The palette keeps a fixed height instead of resizing as results change.
 - Changed: Edit Config seeds config.json listing every action but setting none, so defaults stay current.
 - Fixed: Snippet keywords with characters typed using Option, like @ on many non-US layouts, now expand.
