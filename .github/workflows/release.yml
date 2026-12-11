@@ -45,7 +45,7 @@ jobs:
       - name: Validate CHANGELOG for the tag
         run: |
           tag_version="${GITHUB_REF_NAME#v}"
-          npx --yes @nilambar/flatlog@2.0.1 validate "$tag_version"
+          npx --yes @nilambar/flatlog@3.0.0 validate "$tag_version"
 
       - name: Run unit tests
         run: make test
@@ -95,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
-          notes="$(npx --yes @nilambar/flatlog@2.0.1 get-release-notes "$version")"
+          notes="$(npx --yes @nilambar/flatlog@3.0.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
 
           # The current tag has no release yet, so releases/latest is the one

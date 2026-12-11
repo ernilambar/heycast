@@ -113,9 +113,9 @@ hardcodes the identifier), so back it up first:
 `cp -R "$HOME/Library/Application Support/net.nilambar.heycast" ~/heycast-backup`.
 
 **Changelog.** Every user-facing change gets a flat bullet:
-`npx --yes @nilambar/flatlog@2 bullet "Added: ..."`. Prefixes: `Added:`,
+`npx --yes @nilambar/flatlog@3 bullet "Added: ..."`. Prefixes: `Added:`,
 `Changed:`, `Fixed:`. A release promotes the unreleased block with
-`npx --yes @nilambar/flatlog@2 release <version>`, validates it with
+`npx --yes @nilambar/flatlog@3 release <version>`, validates it with
 `... validate <version>`, and reopens a block with `... next` afterwards.
 
 ## Quality Gate
@@ -125,7 +125,7 @@ exits 0:
 
 1. `make test` — full Swift Testing suite (`make test FILTER=KeymapTests` for
    one suite; the Makefile injects the macro plugin when Xcode is absent)
-2. `npx --yes @nilambar/flatlog@2 validate` — changelog structure (see
+2. `npx --yes @nilambar/flatlog@3 validate` — changelog structure (see
    `CHANGELOG.md`)
 3. `make bundle` — release build, arm64 check, dev signing, zip and SHA256SUMS
 

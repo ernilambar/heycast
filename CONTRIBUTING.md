@@ -168,7 +168,7 @@ When done, follow [Back to the Homebrew release](#back-to-the-homebrew-release).
 
 To check the full release gate the PR will face in CI, run the
 [Quality Gate](AGENTS.md#quality-gate) steps too: `make test`,
-`npx @nilambar/flatlog validate` and `make bundle`. A user-facing PR without a
+`npx @nilambar/flatlog@3 validate` and `make bundle`. A user-facing PR without a
 `CHANGELOG.md` bullet is incomplete.
 
 ## Back to the Homebrew release
@@ -312,7 +312,7 @@ validated `CHANGELOG.md` entry. There is no beta channel and no in-app updater.
 `CHANGELOG.md` uses [flatlog](https://github.com/ernilambar/flatlog): flat
 bullets prefixed `Added:`, `Changed:` or `Fixed:`, newest release first, with
 an optional topmost `## X.X.X - YYYY-MM-DD` placeholder for work in progress.
-Run `npx @nilambar/flatlog validate` before committing changelog edits.
+Run `npx @nilambar/flatlog@3 validate` before committing changelog edits.
 
 `Resources/Info.plist` owns the version: `CFBundleShortVersionString` is the
 release version and `CFBundleVersion` its build number. Nothing else stores it,
@@ -320,12 +320,12 @@ so a bump is a single-file change.
 
 1. Bump both keys in `Resources/Info.plist`.
 2. Promote the unreleased block with
-   `npx @nilambar/flatlog release X.Y.Z` (skip this when the version header
-   already exists), then check it with `npx @nilambar/flatlog validate X.Y.Z`.
+   `npx @nilambar/flatlog@3 release X.Y.Z` (skip this when the version header
+   already exists), then check it with `npx @nilambar/flatlog@3 validate X.Y.Z`.
 3. Run `make test && make bundle` and check `dist/` by hand. To test the exact
    CI path, run the signing job from the Actions tab first.
 4. Commit, then tag and push: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin main vX.Y.Z`.
-5. After the release, run `npx @nilambar/flatlog next` to open the next
+5. After the release, run `npx @nilambar/flatlog@3 next` to open the next
    unreleased block.
 
 Pushing the tag runs `.github/workflows/release.yml`. It waits for approval on
