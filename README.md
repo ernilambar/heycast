@@ -45,7 +45,8 @@ everything with `brew uninstall --zap --cask heycast`.
 A snippet is a Markdown file with a `keyword` in the front matter and the text
 to paste below. `{date}`, `{time}`, `{clipboard}` and `{uuid}` fill in at paste
 time; the previous clipboard is restored afterwards. Use `type: script` or
-`script: <path>` to paste a script's output instead. Full reference:
+`script: <path>` to paste a script's output instead, and `format: html` to
+paste rich text into editors that accept HTML. Full reference:
 [docs/snippets.md](docs/snippets.md).
 
 ```markdown

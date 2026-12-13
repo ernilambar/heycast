@@ -59,9 +59,67 @@ private func inline(_ body: String) -> Snippet {
         #expect(snippet?.source == .text)
         #expect(snippet?.isScript == false)
     }
+
+    @Test func formatDefaultsToText() {
+        let snippet = SnippetLibrary.parse("---\nkeyword: ;x\n---\nBody\n", url: snippetURL)
+        #expect(snippet?.format == .text)
+    }
+
+    @Test func formatHTMLIsParsed() {
+        let snippet = SnippetLibrary.parse("---\nkeyword: ;x\nformat: \"HTML\"\n---\n<b>Body</b>\n", url: snippetURL)
+        #expect(snippet?.format == .html)
+        #expect(snippet?.source == .text)
+    }
+
+    @Test func unknownFormatIsInvalid() {
+        let result = SnippetLibrary.validate("---\nkeyword: ;x\nformat: Markdown\n---\nBody\n", url: snippetURL)
+        #expect(result == .failure(.unknownFormat("markdown")))
+        #expect(SnippetParseError.unknownFormat("markdown").reason == "Unknown format “markdown”. Use text or html.")
+    }
+
+    @Test func inlineScriptHonorsFormat() {
+        let snippet = SnippetLibrary.parse(
+            "---\nkeyword: ;dns\ntype: script\nformat: html\n---\necho hi\n",
+            url: snippetURL
+        )
+        #expect(snippet?.source == .inlineScript)
+        #expect(snippet?.format == .html)
+    }
+
+    @Test func scriptPathHonorsFormat() {
+        let snippet = SnippetLibrary.parse(
+            "---\nkeyword: ;dns\nscript: /usr/local/bin/dns\nformat: html\n---\n",
+            url: snippetURL
+        )
+        #expect(snippet?.source == .scriptFile(URL(fileURLWithPath: "/usr/local/bin/dns")))
+        #expect(snippet?.format == .html)
+    }
+
+    @Test func scriptPathWithUnknownFormatIsInvalid() {
+        #expect(
+            SnippetLibrary.validate(
+                "---\nkeyword: ;dns\nscript: /usr/local/bin/dns\nformat: rtf\n---\n",
+                url: snippetURL
+            ) == .failure(.unknownFormat("rtf"))
+        )
+    }
 }
 
 @Suite struct SnippetRunnerTests {
+    @Test func textFormatHasNoHTMLFlavor() async throws {
+        let snippet = Snippet(keyword: ";t", name: "T", body: "<b>Body</b>", url: snippetURL)
+        #expect(try await SnippetRunner.output(for: snippet) == .init(text: "<b>Body</b>", html: nil))
+    }
+
+    @Test func htmlScriptOutputIsBothFlavorsVerbatim() async throws {
+        var snippet = inline("printf '<p>a &amp; b</p>'")
+        snippet.format = .html
+        #expect(
+            try await SnippetRunner.output(for: snippet)
+                == .init(text: "<p>a &amp; b</p>", html: "<p>a &amp; b</p>")
+        )
+    }
+
     @Test func textSnippetsReturnTheBodyVerbatim() async throws {
         let snippet = Snippet(keyword: ";t", name: "T", body: "Body\n", url: snippetURL)
         #expect(try await SnippetRunner.resolve(snippet) == "Body\n")

@@ -35,12 +35,13 @@ Nilambar
 | `name` | No | Title in the palette, also searched. Defaults to `keyword` |
 | `type` | No | `text` (default) or `script` |
 | `script` | No | Path to an executable whose output is pasted. Overrides `type` and the body |
+| `format` | No | `text` (default) or `html`; see [HTML snippets](#html-snippets) |
 
 - One `key: value` per line. Matching quotes around a value are removed.
-- Files without front matter, without `keyword`, with an unknown `type`, or
-  with an empty body (except `script:` snippets) are rejected. They are listed
-  in the palette's snippets scope with the reason, so a typo is visible instead
-  of a file that silently never fires.
+- Files without front matter, without `keyword`, with an unknown `type` or
+  `format`, or with an empty body (except `script:` snippets) are rejected.
+  They are listed in the palette's snippets scope with the reason, so a typo
+  is visible instead of a file that silently never fires.
 
 ## Placeholders
 
@@ -67,12 +68,40 @@ Logged at {date} {time}.
   printed.
 - `{clipboard}` reads the clipboard at paste time, before Heycast writes the
   snippet text, and the previous clipboard is restored afterwards.
+- In `format: html` snippets, `{clipboard}` is HTML-escaped (`&`, `<`, `>`,
+  `"`) in the HTML flavor only; the plain flavor keeps the raw text. Its line
+  breaks are not converted to `<br>`.
 
 ## Body
 
 - Everything after the closing `---`, pasted exactly as written: leading
   blank lines and the final newline included.
 - A body that is only whitespace counts as empty.
+
+## HTML snippets
+
+`format: html` pastes the body, or a script's output, as plain text plus an
+HTML flavor. Rich-text editors take the HTML; terminals and plain text fields
+get the text as written, tags included.
+
+```markdown
+---
+keyword: ;verify
+format: html
+---
+<h2>Domain verification</h2>
+
+<p>Add a DNS TXT record for <strong>example.com</strong>.</p>
+```
+
+- The body is a raw HTML fragment, not Markdown. Newlines are not converted
+  and paragraphs are not inferred; write the tags.
+- Works for text, `type: script` and `script: <path>` snippets.
+- Script output goes into the HTML verbatim, so it must be valid HTML:
+  escape `&`, `<` and `>` in text, e.g. `&amp;rr_type=TXT`.
+- The editor's "paste as plain text" mode must be off, or it takes the plain
+  flavor and the tags stay literal. In FreeScout: remove-format dropdown →
+  Paste as plain text.
 
 ## Using snippets
 

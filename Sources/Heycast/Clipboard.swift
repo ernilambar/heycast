@@ -38,3 +38,31 @@ struct ClipboardSnapshot: @unchecked Sendable {
         }
     }
 }
+
+/// Puts snippet output on the pasteboard: plain text alone, or plain text
+/// plus an HTML flavor in one item, so one write is one `changeCount` step
+/// and plain-text destinations still get the text as written.
+enum SnippetPasteboard {
+    /// `html` is nil for `format: text` snippets.
+    static func write(
+        _ text: String,
+        html: String?,
+        to pasteboard: NSPasteboard = .general
+    ) {
+        pasteboard.clearContents()
+
+        guard let html else {
+            pasteboard.setString(text, forType: .string)
+            return
+        }
+
+        let item = NSPasteboardItem()
+        item.setString(text, forType: .string)
+        item.setString(htmlDocument(html), forType: .html)
+        pasteboard.writeObjects([item])
+    }
+
+    private static func htmlDocument(_ fragment: String) -> String {
+        "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>\(fragment)</body></html>"
+    }
+}

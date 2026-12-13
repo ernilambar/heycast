@@ -33,10 +33,18 @@ enum SnippetRunner {
 
     static let defaultTimeout: TimeInterval = 5
 
-    /// The text to paste, or `nil` after logging why the script failed.
-    static func text(for snippet: Snippet) async -> String? {
+    /// What a snippet pastes: plain text, plus an HTML flavor for
+    /// `format: html` snippets (`nil` otherwise).
+    struct Output: Equatable, Sendable {
+        let text: String
+        let html: String?
+    }
+
+    /// The text (and HTML flavor, if any) to paste, or `nil` after logging why
+    /// the script failed.
+    static func text(for snippet: Snippet) async -> Output? {
         do {
-            return try await resolve(snippet)
+            return try await output(for: snippet)
         } catch {
             NSLog("Heycast: snippet “%@” script %@", snippet.keyword, String(describing: error))
             let message = "Snippet “\(snippet.keyword)” \(error)"
@@ -46,24 +54,35 @@ enum SnippetRunner {
     }
 
     static func resolve(_ snippet: Snippet, timeout: TimeInterval = defaultTimeout) async throws -> String {
+        try await output(for: snippet, timeout: timeout).text
+    }
+
+    /// Script output is both flavors verbatim for `format: html`: the script
+    /// is responsible for valid HTML.
+    static func output(for snippet: Snippet, timeout: TimeInterval = defaultTimeout) async throws -> Output {
+        let isHTML = snippet.format == .html
+        let text: String
         switch snippet.source {
         case .text:
             // Placeholders expand here, at trigger time, so the date, time and
             // clipboard reflect the moment of use, not when the file was read.
-            return SnippetPlaceholders.expand(
+            let expanded = SnippetPlaceholders.expandFlavors(
                 snippet.body,
                 at: Date(),
+                html: isHTML,
                 clipboard: { NSPasteboard.general.string(forType: .string) },
                 uuid: { UUID() }
             )
+            return Output(text: expanded.text, html: expanded.html)
         case .inlineScript:
             try checkOwnership(of: snippet.url)
-            return try await offMain { try runInline(snippet.body, timeout: timeout) }
+            text = try await offMain { try runInline(snippet.body, timeout: timeout) }
         case .scriptFile(let file):
             try checkOwnership(of: snippet.url)
             try checkOwnership(of: file)
-            return try await offMain { try run(file, timeout: timeout) }
+            text = try await offMain { try run(file, timeout: timeout) }
         }
+        return Output(text: text, html: isHTML ? text : nil)
     }
 
     /// Refuses code that someone else could have written, like `ssh` does

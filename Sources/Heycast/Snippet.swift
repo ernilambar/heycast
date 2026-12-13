@@ -16,6 +16,13 @@ struct Snippet: Identifiable, Hashable, Sendable {
         case scriptFile(URL)
     }
 
+    /// What the pasted text is: plain text, or an HTML fragment that is also
+    /// put on the pasteboard as an HTML flavor for rich-text destinations.
+    enum Format: Hashable, Sendable {
+        case text
+        case html
+    }
+
     /// What the snippet is matched and displayed by, e.g. `;sig`.
     let keyword: String
     /// Human-readable title; defaults to the keyword when front matter omits it.
@@ -25,6 +32,7 @@ struct Snippet: Identifiable, Hashable, Sendable {
     let body: String
     let url: URL
     var source: Source = .text
+    var format: Format = .text
 
     var isScript: Bool { source != .text }
 
@@ -59,6 +67,7 @@ enum SnippetParseError: Error, Equatable, Sendable {
     case missingFrontMatter
     case missingKeyword
     case unknownType(String)
+    case unknownFormat(String)
     case emptyBody
 
     var reason: String {
@@ -71,6 +80,8 @@ enum SnippetParseError: Error, Equatable, Sendable {
             "Front matter has no keyword."
         case .unknownType(let type):
             "Unknown type “\(type)”. Use text or script."
+        case .unknownFormat(let format):
+            "Unknown format “\(format)”. Use text or html."
         case .emptyBody:
             "The body is empty."
         }
@@ -97,9 +108,14 @@ enum SnippetParseError: Error, Equatable, Sendable {
 ///   expands to the home folder; a relative path resolves against the
 ///   snippet file's folder.
 ///
-/// Files without front matter, without a keyword, with an unknown `type`, or
-/// with an empty body (other than `script:` ones) are returned as invalid with
-/// a reason instead of being dropped: the palette shows them. The body is
+/// `format: html` marks the body, or the script's output, as a raw HTML
+/// fragment: it is pasted as plain text plus an HTML flavor. The default,
+/// `format: text`, pastes plain text only.
+///
+/// Files without front matter, without a keyword, with an unknown `type` or
+/// `format`, or with an empty body (other than `script:` ones) are returned
+/// as invalid with a reason instead of being dropped: the palette shows them.
+/// The body is
 /// everything after the closing `---` line, kept exactly as written so
 /// placeholders expand at paste time, not here.
 enum SnippetLibrary {
@@ -195,6 +211,18 @@ enum SnippetLibrary {
         }
         let name = fields["name"].flatMap { $0.isEmpty ? nil : $0 } ?? keyword
 
+        // Parsed before the `script:` return so external scripts honor it too.
+        let format: Snippet.Format
+        let formatName = fields["format"]?.lowercased() ?? ""
+        switch formatName {
+        case "", "text":
+            format = .text
+        case "html":
+            format = .html
+        default:
+            return .failure(.unknownFormat(formatName))
+        }
+
         if let path = fields["script"], !path.isEmpty {
             let file = resolve(path, relativeTo: url.deletingLastPathComponent())
             return .success(
@@ -203,7 +231,8 @@ enum SnippetLibrary {
                     name: name,
                     body: "",
                     url: url,
-                    source: .scriptFile(file)
+                    source: .scriptFile(file),
+                    format: format
                 )
             )
         }
@@ -225,7 +254,7 @@ enum SnippetLibrary {
         }
 
         return .success(
-            Snippet(keyword: keyword, name: name, body: body, url: url, source: source)
+            Snippet(keyword: keyword, name: name, body: body, url: url, source: source, format: format)
         )
     }
 
@@ -265,6 +294,21 @@ enum SnippetPlaceholders {
         clipboard: () -> String?,
         uuid: () -> UUID
     ) -> String {
+        expandFlavors(body, at: date, timeZone: timeZone, html: false, clipboard: clipboard, uuid: uuid).text
+    }
+
+    /// Expands `body` once into the plain text and, when `html` is true, the
+    /// HTML flavor. One pass keeps `{uuid}` identical in both. Only
+    /// `{clipboard}` differs: `&`, `<`, `>` and `"` are escaped in the HTML
+    /// flavor; line breaks are left as they are.
+    static func expandFlavors(
+        _ body: String,
+        at date: Date,
+        timeZone: TimeZone = .current,
+        html: Bool,
+        clipboard: () -> String?,
+        uuid: () -> UUID
+    ) -> (text: String, html: String?) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents(
@@ -289,6 +333,13 @@ enum SnippetPlaceholders {
 
         var result = ""
         result.reserveCapacity(body.count)
+        var htmlResult: String? = html ? "" : nil
+        htmlResult?.reserveCapacity(body.count)
+
+        func append(_ text: String) {
+            result.append(text)
+            htmlResult?.append(text)
+        }
 
         var index = body.startIndex
         while index < body.endIndex {
@@ -298,7 +349,7 @@ enum SnippetPlaceholders {
                 let afterBrace = body.index(after: index)
 
                 if afterBrace < body.endIndex, body[afterBrace] == "{" {
-                    result.append("{")
+                    append("{")
                     index = body.index(after: afterBrace)
                     continue
                 }
@@ -307,21 +358,22 @@ enum SnippetPlaceholders {
                     let name = String(body[afterBrace..<closing])
                     switch name {
                     case "date":
-                        result.append(dateText)
+                        append(dateText)
                     case "time":
-                        result.append(timeText)
+                        append(timeText)
                     case "clipboard":
                         if clipboardText == nil {
                             clipboardText = clipboard() ?? ""
                         }
                         result.append(clipboardText ?? "")
+                        htmlResult?.append(escapingHTML(clipboardText ?? ""))
                     case "uuid":
-                        result.append(uuid().uuidString)
+                        append(uuid().uuidString)
                     default:
                         logUnknown(name)
-                        result.append("{")
-                        result.append(name)
-                        result.append("}")
+                        append("{")
+                        append(name)
+                        append("}")
                     }
                     index = body.index(after: closing)
                     continue
@@ -329,17 +381,26 @@ enum SnippetPlaceholders {
             } else if character == "}" {
                 let afterBrace = body.index(after: index)
                 if afterBrace < body.endIndex, body[afterBrace] == "}" {
-                    result.append("}")
+                    append("}")
                     index = body.index(after: afterBrace)
                     continue
                 }
             }
 
             result.append(character)
+            htmlResult?.append(character)
             index = body.index(after: index)
         }
 
-        return result
+        return (result, htmlResult)
+    }
+
+    private static func escapingHTML(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
     }
 
     private static let logLock = NSLock()

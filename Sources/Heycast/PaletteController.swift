@@ -205,19 +205,18 @@ final class PaletteController: NSObject, NSWindowDelegate {
         // Captured now: reopening the palette while a script runs replaces it.
         let target = previousApplication
         Task { [weak self] in
-            guard let text = await SnippetRunner.text(for: snippet) else {
+            guard let output = await SnippetRunner.text(for: snippet) else {
                 NSSound.beep()
                 return
             }
-            self?.paste(text, keyword: snippet.keyword, into: target)
+            self?.paste(output, keyword: snippet.keyword, into: target)
         }
     }
 
-    private func paste(_ text: String, keyword: String, into target: NSRunningApplication?) {
+    private func paste(_ output: SnippetRunner.Output, keyword: String, into target: NSRunningApplication?) {
         let pasteboard = NSPasteboard.general
         let previousClipboard = ClipboardSnapshot.capture(from: pasteboard)
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+        SnippetPasteboard.write(output.text, html: output.html, to: pasteboard)
         let snippetChangeCount = pasteboard.changeCount
 
         guard AXIsProcessTrusted() else {

@@ -228,18 +228,18 @@ final class SnippetExpander {
         // Scripts run before the keyword is removed: if one fails, the typed
         // keyword stays put instead of vanishing with nothing in its place.
         Task { [weak self] in
-            guard let text = await SnippetRunner.text(for: snippet) else {
+            guard let output = await SnippetRunner.text(for: snippet) else {
                 NSSound.beep()
                 self?.isExpanding = false
                 return
             }
-            self?.paste(text, replacingKeywordOfLength: keywordLength, target: target)
+            self?.paste(output, replacingKeywordOfLength: keywordLength, target: target)
         }
     }
 
     /// A script can run for seconds; if the user switched apps meanwhile,
     /// backspaces and ⌘V would land in the wrong place, so nothing is sent.
-    private func paste(_ text: String, replacingKeywordOfLength keywordLength: Int, target: pid_t?) {
+    private func paste(_ output: SnippetRunner.Output, replacingKeywordOfLength keywordLength: Int, target: pid_t?) {
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == target else {
             NSLog("Heycast: snippet skipped; the frontmost app changed before it was ready")
             Toast.show("Snippet skipped; the app in front changed.")
@@ -250,8 +250,7 @@ final class SnippetExpander {
 
         let pasteboard = NSPasteboard.general
         let previousClipboard = ClipboardSnapshot.capture(from: pasteboard)
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+        SnippetPasteboard.write(output.text, html: output.html, to: pasteboard)
         let snippetChangeCount = pasteboard.changeCount
 
         SyntheticKeyboard.postBackspaces(keywordLength)

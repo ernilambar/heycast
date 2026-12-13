@@ -370,7 +370,7 @@ Sources/Heycast/
   WindowManager.swift    AX coordinate flips, window moves, one-step undo
   SettingsModel.swift    settings rows, hotkey recorder, atomic config writes
   SettingsView.swift     General, Shortcuts and Snippets panes + config footer
-  Clipboard.swift        pasteboard snapshot restored after a snippet paste
+  Clipboard.swift        pasteboard snapshot restored after a snippet paste; snippet text/HTML writer
   Toast.swift            transient failure message that never takes focus
   Permission.swift       TCC permissions: status checks, requests, actions
   PermissionsModel.swift permission statuses and consent requests

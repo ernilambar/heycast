@@ -1,5 +1,8 @@
 # Changelog
 
+## X.X.X - YYYY-MM-DD
+- Added: `format: html` front matter pastes snippets as rich text with a plain-text fallback.
+
 ## 0.2.8 - 2026-12-09
 - Changed: The palette keeps a fixed height instead of resizing as results change.
 - Changed: Edit Config seeds config.json listing every action but setting none, so defaults stay current.
