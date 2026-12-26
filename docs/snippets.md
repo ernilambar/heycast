@@ -86,19 +86,19 @@ get the text as written, tags included.
 
 ```markdown
 ---
-keyword: ;verify
+keyword: ;update
 format: html
 ---
-<h2>Domain verification</h2>
+<h2>Status update</h2>
 
-<p>Add a DNS TXT record for <strong>example.com</strong>.</p>
+<p>Your request has been <strong>received</strong>.</p>
 ```
 
 - The body is a raw HTML fragment, not Markdown. Newlines are not converted
   and paragraphs are not inferred; write the tags.
 - Works for text, `type: script` and `script: <path>` snippets.
 - Script output goes into the HTML verbatim, so it must be valid HTML:
-  escape `&`, `<` and `>` in text, e.g. `&amp;rr_type=TXT`.
+  escape `&`, `<` and `>` in text, e.g. `&amp;`.
 - The editor's "paste as plain text" mode must be off, or it takes the plain
   flavor and the tags stay literal. In FreeScout: remove-format dropdown →
   Paste as plain text.

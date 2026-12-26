@@ -7,8 +7,7 @@ on:
 permissions:
   contents: write
 
-# A re-pushed tag must not leave two release runs racing to publish. The newer
-# tag wins; the superseded run is cancelled instead of being billed to the end.
+# A re-pushed tag must not race two release runs; the newer tag wins.
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: true
@@ -17,17 +16,13 @@ jobs:
   release:
     runs-on: macos-15
     timeout-minutes: 45
-    # The signing secrets live on this environment so publishing a tag waits for
-    # a human. A release is irreversible for users: `brew upgrade` replaces the
-    # app, and a rotated identity silently revokes their Accessibility grant.
+    # Publishing waits for a human via this environment's reviewer: a rotated
+    # identity would revoke every existing Accessibility grant.
     environment: release
     steps:
       - uses: actions/checkout@v7
 
-      # Node 22 ships with the runner image; npx below needs no setup step.
-
-      # Resources/Info.plist is the only place the version lives, so a tag that
-      # disagrees with it would publish a mislabelled build.
+      # Info.plist is the only place the version lives.
       - name: Verify tag matches bundle version
         run: |
           tag_version="${GITHUB_REF_NAME#v}"
@@ -37,11 +32,8 @@ jobs:
             exit 1
           fi
 
-      # CHANGELOG.md is the only release-notes source, so a tag without a
-      # valid entry would publish a release nobody can read. flatlog also
-      # rejects an unreleased block, so the placeholder must be promoted with
-      # `flatlog release` before tagging. Pinned exactly: this job holds the
-      # signing secrets, so a new upstream publish must not run here unreviewed.
+      # CHANGELOG.md is the only release-notes source. Pinned exactly: this job
+      # holds the signing secrets, so a new upstream publish must not run here.
       - name: Validate CHANGELOG for the tag
         run: |
           tag_version="${GITHUB_REF_NAME#v}"
@@ -50,10 +42,8 @@ jobs:
       - name: Run unit tests
         run: make test
 
-      # The release path never falls back to ad-hoc signing: a new CDHash on
-      # every update makes macOS re-ask for Accessibility, which users read as
-      # a permissions bug. Missing identity, missing keychain secrets and a
-      # signing failure are all hard errors.
+      # Never fall back to ad-hoc signing: a new CDHash on every update makes
+      # macOS re-ask for Accessibility.
       - name: Import signing identity
         env:
           HEYCAST_P12: ${{ secrets.HEYCAST_P12 }}
@@ -61,8 +51,6 @@ jobs:
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: ./scripts/ci-import-identity.sh
 
-      # --release signs with "Heycast" or fails, and compares the designated
-      # requirement with Resources/release-identity.txt.
       - name: Build release artifacts
         run: make bundle-release
 
@@ -87,8 +75,6 @@ jobs:
             exit 1
           fi
 
-      # The body is the released version's CHANGELOG bullets plus a compare
-      # link, nothing else. Pinned exactly like the validate step above.
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -98,9 +84,7 @@ jobs:
           notes="$(npx --yes @nilambar/flatlog@3.2.0 get-release-notes "$version")"
           [ -n "$notes" ] || { echo "no notes for $version" >&2; exit 1; }
 
-          # The current tag has no release yet, so releases/latest is the one
-          # before it. This skips prereleases and drafts and is wrong for a
-          # backport release cut from an old tag.
+          # releases/latest is the one before this tag; wrong for backports.
           previous="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)"
 
           {
@@ -117,8 +101,7 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
 
-      # Runs after the release exists so the cask can download its assets. Needs
-      # a token with workflow scope on ernilambar/homebrew-tap.
+      # Needs a token with workflow scope on ernilambar/homebrew-tap.
       - name: Bump Homebrew tap
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}

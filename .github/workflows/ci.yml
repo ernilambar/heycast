@@ -3,10 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    # A docs-only push cannot break the Swift build, and a skipped push saves
-    # the whole macOS runner minute. The release workflow still validates
-    # CHANGELOG for a tag. Resources/ stays in scope: Info.plist is build
-    # input, not documentation.
+    # Info.plist is build input, so Resources/ is not ignored.
     paths-ignore:
       - "**.md"
       - "docs/**"
@@ -16,9 +13,7 @@ on:
       - "**.md"
       - "docs/**"
       - "LICENSE"
-  # The signing gate is manual: its secrets sit behind the `release`
-  # environment's required reviewer, and it has nothing to check on a code
-  # change. Use it before a tag, or whenever the certificate might have moved.
+  # Manual signing gate; its secrets sit behind the `release` reviewer.
   workflow_dispatch:
 
 permissions:
@@ -30,9 +25,7 @@ concurrency:
 
 jobs:
   test:
-    # macOS-only (AppKit/SwiftUI) and the most expensive runner GitHub sells,
-    # so this job does only what needs macOS plus the two-second flatlog check.
-    # Node 22 ships with the image; a setup-node step would just add a step.
+    # macOS-only (AppKit/SwiftUI). Node 22 ships with the image.
     runs-on: macos-15
     timeout-minutes: 15
     steps:
@@ -42,10 +35,8 @@ jobs:
       - name: Run unit tests
         run: make test
 
-  # Phase 0 exit gate: two builds with the same identity produce the same
-  # designated requirement, and that requirement matches the committed one.
-  # A drift here means `brew upgrade` would revoke Accessibility for every
-  # existing install, so it is checked outside the release tag too.
+  # Drift here would revoke Accessibility for every existing install, so the
+  # identity is checked outside the release tag too.
   signing:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
@@ -72,7 +63,6 @@ jobs:
           first="$(requirement)"
           echo "first build:  $first"
 
-          # Same inputs, same identity: the requirement must reproduce exactly.
           make bundle-release
           second="$(requirement)"
           echo "second build: $second"
