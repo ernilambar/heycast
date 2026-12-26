@@ -40,11 +40,11 @@ enum Permission: String, CaseIterable, Identifiable {
     var title: String { "Accessibility" }
 
     var summary: String {
-        "heycast types on your behalf, which is how snippets are pasted or expanded into the app in front."
+        "Heycast types on your behalf, which is how snippets are pasted or expanded into the app in front."
     }
 
     var instruction: String {
-        "Turn heycast on under Privacy & Security → Accessibility. macOS only lists the app after it has asked once."
+        "Turn Heycast on under Privacy & Security → Accessibility. macOS only lists the app after it has asked once."
     }
 
     var symbol: String { "accessibility" }
@@ -69,7 +69,7 @@ enum Permission: String, CaseIterable, Identifiable {
 
     @MainActor
     func request() async {
-        // Registers heycast in the Accessibility list and offers to open the
+        // Registers Heycast in the Accessibility list and offers to open the
         // pane; once answered, only the pane can change the answer. The SDK
         // exposes kAXTrustedCheckOptionPrompt as a mutable global, which
         // Swift 6 rejects off a nonisolated context; the documented value is

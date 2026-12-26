@@ -1,4 +1,4 @@
-# Contributing to heycast
+# Contributing to Heycast
 
 Developer notes. For what the app does, see [README.md](README.md).
 
