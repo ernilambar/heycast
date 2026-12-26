@@ -1,6 +1,6 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 0.2.10 - 2026-12-26
 - Added: Open System Settings panes from the palette.
 - Changed: Applications in the palette are labelled as Application on the right.
 - Fixed: Editing a snippet file in place now updates inline expansion the next time the palette opens.
