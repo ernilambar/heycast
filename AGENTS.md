@@ -88,7 +88,7 @@ Local bundles are `Heycast Dev` (`net.nilambar.heycast.dev`), not
 - **Config-format change:** dev and release share
   `~/Library/Application Support/net.nilambar.heycast/`. Back it up first:
   `cp -R "$HOME/Library/Application Support/net.nilambar.heycast" ~/heycast-backup`.
-- **Changelog:** `npx --yes @nilambar/flatlog@3 bullet "Added: ..."`
+- **Changelog:** `npx --yes @nilambar/flatlog@3.2 bullet "Added: ..."`
   (`Added:`, `Changed:`, `Fixed:`). Releases use `... release <version>`,
   `... validate <version>`, then `... next`.
 
@@ -97,7 +97,7 @@ Local bundles are `Heycast Dev` (`net.nilambar.heycast.dev`), not
 Before declaring a task complete, each must exit 0, in order:
 
 1. `make test`
-2. `npx --yes @nilambar/flatlog@3 validate`
+2. `npx --yes @nilambar/flatlog@3.2 validate`
 3. `make bundle`
 
 `make bundle-release` is the CI release gate; it fails without the release

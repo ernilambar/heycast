@@ -78,7 +78,7 @@ across PRs while the dev identity is unchanged; if snippets or window actions
 do nothing, `make reset-permissions` and grant again.
 
 The CI gate is the [Quality Gate](AGENTS.md#quality-gate): `make test`,
-`npx @nilambar/flatlog@3 validate`, `make bundle`. A user-facing PR needs a
+`npx @nilambar/flatlog@3.2 validate`, `make bundle`. A user-facing PR needs a
 `CHANGELOG.md` bullet.
 
 ## Back to the Homebrew release
@@ -183,11 +183,11 @@ One release per completed plan phase; semver, `0.x`. `CHANGELOG.md` uses
 [flatlog](https://github.com/ernilambar/flatlog).
 
 1. Bump both keys in `Resources/Info.plist`.
-2. `npx @nilambar/flatlog@3 release X.Y.Z` (skip if the header exists), then
-   `npx @nilambar/flatlog@3 validate X.Y.Z`.
+2. `npx @nilambar/flatlog@3.2 release X.Y.Z` (skip if the header exists), then
+   `npx @nilambar/flatlog@3.2 validate X.Y.Z`.
 3. `make test && make bundle`; check `dist/`. Optionally run the signing job.
 4. `git tag -a vX.Y.Z -m vX.Y.Z && git push origin main vX.Y.Z`.
-5. `npx @nilambar/flatlog@3 next`.
+5. `npx @nilambar/flatlog@3.2 next`.
 
 The tag runs `release.yml`: after approval it checks the version and
 changelog, tests, signs with the release identity (never ad-hoc), verifies the

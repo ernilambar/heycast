@@ -363,6 +363,11 @@ private struct PaletteRow: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .help(issue.reason)
+                } else if item.application != nil {
+                    Text("Application")
+                        .font(.system(size: 12))
+                        .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                        .lineLimit(1)
                 } else if item.settingsPane != nil {
                     Text("System Settings")
                         .font(.system(size: 12))
