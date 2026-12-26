@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         palette.onAccessibilityMissing = { [weak self] in self?.main?.show(.permissions) }
         palette.onCommand = { [weak self] command in self?.performCommand(command) }
+        // The folder watcher misses in-place edits to a snippet file.
+        palette.onOpen = { [weak self] in self?.snippetExpander?.reload() }
         windowManager.onAccessibilityMissing = { [weak self] in self?.main?.show(.permissions) }
 
         // Resolve config, register hot keys and start the snippet expander.

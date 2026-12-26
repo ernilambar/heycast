@@ -1,6 +1,7 @@
 # Snippets
 
 A snippet is a Markdown file in the snippets folder: front matter, then body.
+Having an AI agent write them? Give it [snippets-agents.md](snippets-agents.md).
 
 ```markdown
 ---
@@ -115,8 +116,12 @@ format: html
 - Invalid files appear after the working snippets in the snippets scope, with
   the reason. `⌘↩` reveals any snippet or invalid file in Finder; clicking an
   invalid row reveals it too.
-- If one keyword is a prefix of another, the shorter one waits instead of
-  stealing the longer trigger.
+- Keywords fire as soon as the last character is typed, even mid-word: `reject`
+  fires inside `rejected`. Start them with a character like `;`.
+- No keyword should contain another. `;reject` never fires inline while
+  `;rejection` exists; use distinct names, or close them: `;reject;` and
+  `;rejection;`. The palette still pastes both.
+- Duplicate keywords are not reported, and only one fires inline.
 - ⌘/⌃/⌥ shortcuts, arrows, return, tab and escape reset the typed buffer.
 - Pasting types ⌘V into the target app, then restores your previous clipboard.
 - Needs Accessibility. Without it, the palette still copies the text to the

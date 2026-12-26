@@ -74,8 +74,9 @@ Dev bundle: `Heycast Dev` (`net.nilambar.heycast.dev`), not `Heycast.app`.
   if in menu) → `AppDelegate.perform(_:toggling:)` → `docs/keymaps.md`,
   `CHANGELOG.md`.
 - **User-facing change:** update its reference (`docs/keymaps.md`,
-  `docs/snippets.md`, `docs/palette.md`, `README.md`). Architecture, build
-  and signing go to `CONTRIBUTING.md`.
+  `docs/snippets.md`, `docs/palette.md`, `README.md`). Snippet format or
+  behavior: also `docs/snippets-agents.md`, the guide for agents writing
+  snippets. Architecture, build and signing go to `CONTRIBUTING.md`.
 - **Config format:** dev and release share
   `~/Library/Application Support/net.nilambar.heycast/`. Back up first:
   `cp -R "$HOME/Library/Application Support/net.nilambar.heycast" ~/heycast-backup`.

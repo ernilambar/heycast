@@ -32,6 +32,9 @@ final class PaletteController: NSObject, NSWindowDelegate {
     /// palette only ranks and displays the rows.
     var onCommand: ((PaletteCommand) -> Void)?
 
+    /// Called on every open, so the owner can reload what the palette re-reads.
+    var onOpen: (() -> Void)?
+
     override init() {
         let size = NSSize(
             width: PaletteControllerLayout.width,
@@ -98,6 +101,7 @@ final class PaletteController: NSObject, NSWindowDelegate {
         }
         activeScope = scope
         model.reset(scope: scope)
+        onOpen?()
         moveToActiveScreen()
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate()

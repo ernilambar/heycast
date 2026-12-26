@@ -3,6 +3,7 @@
 ## X.X.X - YYYY-MM-DD
 - Added: Open System Settings panes from the palette.
 - Changed: Applications in the palette are labelled as Application on the right.
+- Fixed: Editing a snippet file in place now updates inline expansion the next time the palette opens.
 
 ## 0.2.9 - 2026-12-13
 - Added: `format: html` front matter pastes snippets as rich text with a plain-text fallback.
