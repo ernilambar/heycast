@@ -64,7 +64,6 @@ struct AboutView: View {
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
 
-                // The one-sentence positioning; see docs/positioning.md.
                 Text("A menu-bar launcher for everyday Mac work.")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)

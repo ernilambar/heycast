@@ -1,7 +1,6 @@
 # Contributing to heycast
 
-Developer notes. For what the app does, see [README.md](README.md); for its
-positioning and scope, see [docs/positioning.md](docs/positioning.md).
+Developer notes. For what the app does, see [README.md](README.md).
 
 ## Requirements
 
@@ -203,7 +202,7 @@ requirement and publishes the zip and `SHA256SUMS`.
 | `Resources/` | `Info.plist` (version), `release-identity.txt`, app icon |
 | `scripts/` | build, bundle, signing and icon scripts; `Makefile` wraps them |
 | `.github/workflows/` | `ci.yml` (tests, manual signing job), `release.yml` (tag release) |
-| `docs/` | user references: positioning, keymaps, search, snippets |
+| `docs/` | user references: keymaps, search, snippets |
 
 ## Tests
 

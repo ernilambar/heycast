@@ -34,7 +34,7 @@ Local bundles are `Heycast Dev` (`net.nilambar.heycast.dev`), not
 ## Non-negotiables
 
 - **No network calls at runtime.** No telemetry, analytics, crash reporting
-  or remote config (`docs/positioning.md`). Dev tooling is exempt.
+  or remote config. Dev tooling is exempt.
 - **No third-party dependencies.** System frameworks only.
 - **Accessibility is the only permission**, requested lazily at first snippet
   or window use, never at launch.
@@ -84,8 +84,7 @@ Local bundles are `Heycast Dev` (`net.nilambar.heycast.dev`), not
   `CHANGELOG.md`.
 - **User-facing change:** update its reference — shortcuts
   `docs/keymaps.md`, snippets `docs/snippets.md`, ranking `docs/search.md`,
-  install/usage `README.md`, positioning `docs/positioning.md` (reuse
-  verbatim). Architecture, build and signing go to `CONTRIBUTING.md`.
+  install/usage `README.md`. Architecture, build and signing go to `CONTRIBUTING.md`.
 - **Config-format change:** dev and release share
   `~/Library/Application Support/net.nilambar.heycast/`. Back it up first:
   `cp -R "$HOME/Library/Application Support/net.nilambar.heycast" ~/heycast-backup`.
