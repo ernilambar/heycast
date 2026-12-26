@@ -1,5 +1,7 @@
 # Heycast
 
+<img src="Resources/AppIcon.svg" width="128" alt="Heycast">
+
 A menu-bar launcher for everyday Mac work: one shortcut opens apps, pastes
 snippets and snaps windows. Small, native, local-first — plain files, no
 account, no telemetry.
