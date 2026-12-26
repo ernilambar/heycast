@@ -4,6 +4,11 @@ A menu-bar launcher for everyday Mac work: one shortcut opens apps, pastes
 snippets and snaps windows. Small, native, local-first — plain files, no
 account, no telemetry.
 
+[![Latest release](https://img.shields.io/github/v/release/ernilambar/heycast?style=flat&logo=github&label=release&color=007ec6)](https://github.com/ernilambar/heycast/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/ernilambar/heycast/ci.yml?branch=main&style=flat&logo=github&label=CI)](https://github.com/ernilambar/heycast/actions/workflows/ci.yml)
+![macOS 15 or later, Apple Silicon](https://img.shields.io/badge/macOS%2015%2B-Apple%20Silicon-007ec6?style=flat&logo=apple)
+[![License](https://img.shields.io/github/license/ernilambar/heycast?style=flat&label=License&color=007ec6)](LICENSE)
+
 ![The palette filtering applications as you type](docs/palette.png)
 
 ## What it does
