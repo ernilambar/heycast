@@ -32,12 +32,14 @@ enum PaletteCommand: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// One row of the palette: an application to launch, a snippet to paste, a
-/// snippet file that failed validation, or a built-in command. The panel shows
-/// all of them through the same list, ranking and keyboard handling.
+/// snippet file that failed validation, a System Settings pane, or a built-in
+/// command. The panel shows all of them through the same list, ranking and
+/// keyboard handling.
 enum PaletteItem: Identifiable, Hashable, Sendable {
     case application(LaunchableApp)
     case snippet(Snippet)
     case invalidSnippet(InvalidSnippet)
+    case settingsPane(SettingsPane)
     case command(PaletteCommand)
 
     var id: String {
@@ -45,6 +47,7 @@ enum PaletteItem: Identifiable, Hashable, Sendable {
         case .application(let app): "app:\(app.url.path)"
         case .snippet(let snippet): "snippet:\(snippet.url.path)"
         case .invalidSnippet(let issue): "invalid:\(issue.url.path)"
+        case .settingsPane(let pane): "settings:\(pane.bundleIdentifier)"
         case .command(let command): "command:\(command.rawValue)"
         }
     }
@@ -54,6 +57,7 @@ enum PaletteItem: Identifiable, Hashable, Sendable {
         case .application(let app): app.name
         case .snippet(let snippet): snippet.name
         case .invalidSnippet(let issue): issue.name
+        case .settingsPane(let pane): pane.name
         case .command(let command): command.title
         }
     }
@@ -73,6 +77,11 @@ enum PaletteItem: Identifiable, Hashable, Sendable {
         return nil
     }
 
+    var settingsPane: SettingsPane? {
+        if case .settingsPane(let pane) = self { return pane }
+        return nil
+    }
+
     var command: PaletteCommand? {
         if case .command(let command) = self { return command }
         return nil
@@ -84,6 +93,7 @@ enum PaletteItem: Identifiable, Hashable, Sendable {
         case .application(let app): app.url
         case .snippet(let snippet): snippet.url
         case .invalidSnippet(let issue): issue.url
+        case .settingsPane: nil
         case .command: nil
         }
     }
@@ -104,6 +114,7 @@ enum PaletteSearch {
         applications: [LaunchableApp],
         snippets: [Snippet],
         invalidSnippets: [InvalidSnippet] = [],
+        settingsPanes: [SettingsPane] = [],
         commands: [PaletteCommand] = [],
         matching rawQuery: String,
         usage: UsageRanking = .empty
@@ -145,6 +156,19 @@ enum PaletteSearch {
             ranked.append(
                 Ranked(
                     item: .snippet(snippet),
+                    match: match,
+                    usageScore: 0
+                )
+            )
+        }
+        for pane in settingsPanes {
+            guard let match = ApplicationSearch.paneMatch(
+                candidate: pane.name,
+                query: foldedQuery
+            ) else { continue }
+            ranked.append(
+                Ranked(
+                    item: .settingsPane(pane),
                     match: match,
                     usageScore: 0
                 )

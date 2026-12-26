@@ -66,6 +66,7 @@ Local bundles are `Heycast Dev` (`net.nilambar.heycast.dev`), not
 | `AppConfig.swift`, `Keymap.swift` | `config.json`, paths, keymap actions and defaults |
 | `HotKey.swift`, `HotKeyController.swift` | shortcut parsing, Carbon registration |
 | `Palette*.swift` | palette panel, results, ranking |
+| `SettingsCatalog.swift` | System Settings pane catalog, filter and names |
 | `Snippet*.swift` | front matter, placeholders, typed expansion, scripts, paste |
 | `WindowManager.swift`, `WindowAction.swift` | window snapping and undo |
 | `SettingsModel.swift`, `Permission*.swift` | settings writes, TCC status, Permissions tab |

@@ -1,5 +1,8 @@
 # Changelog
 
+## X.X.X - YYYY-MM-DD
+- Added: Open System Settings panes from the palette.
+
 ## 0.2.9 - 2026-12-13
 - Added: `format: html` front matter pastes snippets as rich text with a plain-text fallback.
 

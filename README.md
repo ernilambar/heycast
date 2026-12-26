@@ -10,6 +10,8 @@ account, no telemetry.
 
 - **Launch apps.** `⌥Space`, a few letters, `↩`. Reads `/Applications`,
   `/System/Applications` and `~/Applications` and rescans on every open.
+- **Open System Settings panes.** Type a pane name such as `Bluetooth` or
+  `wifi`, then `↩`.
 - **Paste snippets.** `⌥⇧Space` filters snippets only. Type a keyword in any
   app to expand it in place, or pick it from the palette.
 - **Arrange windows.** `⌃⌥` plus an arrow snaps a half, `⌃⌥↩` maximizes,

@@ -20,6 +20,14 @@ private func snippet(_ keyword: String, name: String? = nil) -> Snippet {
     )
 }
 
+private func pane(_ name: String, bundle: String) -> SettingsPane {
+    SettingsPane(
+        bundleIdentifier: bundle,
+        name: name,
+        url: URL(fileURLWithPath: "/System/Library/ExtensionKit/Extensions/\(bundle).appex")
+    )
+}
+
 @Suite struct PaletteSearchTests {
     @Test func exactKeywordBeatsPrefixMatchingApplication() {
         let ranked = PaletteSearch.rank(
@@ -139,5 +147,52 @@ private func snippet(_ keyword: String, name: String? = nil) -> Snippet {
         )
 
         #expect(ranked.isEmpty)
+    }
+
+    @Test func wifiMatchesNonBreakingHyphenAndRanksExact() {
+        let wifi = pane("Wi\u{2011}Fi", bundle: "com.apple.wifi-settings-extension")
+        let networks = pane("Wi\u{2011}Fi Networks", bundle: "com.example.wifi-networks")
+
+        for query in ["wifi", "wi-fi"] {
+            let ranked = PaletteSearch.rank(
+                applications: [],
+                snippets: [],
+                settingsPanes: [networks, wifi],
+                matching: query
+            )
+
+            #expect(ranked.first?.settingsPane == wifi, "query: \(query)")
+        }
+    }
+
+    @Test func emptyQueryReturnsNoSettingsPanes() {
+        let ranked = PaletteSearch.rank(
+            applications: [],
+            snippets: [],
+            settingsPanes: [pane("Wi-Fi", bundle: "com.apple.wifi-settings-extension")],
+            matching: "   "
+        )
+
+        #expect(ranked.isEmpty)
+    }
+
+    @Test func usageOutranksSettingsPaneInSameTier() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let usage = UsageRanking(
+            entries: ["Sound": AppUsage(launchCount: 1, lastLaunched: now)],
+            now: now
+        )
+
+        let ranked = PaletteSearch.rank(
+            applications: [app("Sound")],
+            snippets: [],
+            settingsPanes: [pane("Sound", bundle: "com.apple.Sound-Settings.extension")],
+            matching: "sound",
+            usage: usage
+        )
+
+        #expect(ranked.map(\.title) == ["Sound", "Sound"])
+        #expect(ranked.first?.application != nil)
+        #expect(ranked.last?.settingsPane != nil)
     }
 }

@@ -70,6 +70,12 @@ private func app(_ name: String, bundle: String? = nil) -> LaunchableApp {
         #expect(ApplicationSearch.rank([app("Café")], matching: "cafe").map(\.name) == ["Café"])
     }
 
+    @Test func foldingNormalizesHyphenVariantsAndNonBreakingSpaces() {
+        #expect(ApplicationSearch.folded("Wi\u{2010}Fi") == "wi-fi")
+        #expect(ApplicationSearch.folded("Wi\u{2011}Fi") == "wi-fi")
+        #expect(ApplicationSearch.folded("Apple\u{00A0}Pay") == "apple pay")
+    }
+
     @Test func usageBreaksTiesInsideATier() {
         let older = LaunchableApp(
             url: URL(fileURLWithPath: "/Applications/Old/Beta.app"),

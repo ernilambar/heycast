@@ -8,7 +8,7 @@ enum PaletteScope: Equatable, Sendable {
 
     var searchPrompt: String {
         switch self {
-        case .all: "Search applications and snippets…"
+        case .all: "Search applications, snippets and settings…"
         case .snippets: "Search snippets…"
         }
     }
@@ -33,15 +33,19 @@ final class PaletteModel: ObservableObject {
     private var applications: [LaunchableApp] = []
     private var snippets: [Snippet] = []
     private var invalidSnippets: [InvalidSnippet] = []
+    private var settingsPanes: [SettingsPane]
     private var scanTask: Task<Void, Never>?
+    private var settingsScanTask: Task<Void, Never>?
     private var scanAgain = false
 
     init(
         usageStore: UsageStore = .shared,
-        snippetsDirectory: URL = AppConfig.load().snippetsDirectoryURL()
+        snippetsDirectory: URL = AppConfig.load().snippetsDirectoryURL(),
+        settingsPanes: [SettingsPane] = []
     ) {
         self.usageStore = usageStore
         self.snippetsDirectory = snippetsDirectory
+        self.settingsPanes = settingsPanes
     }
 
     var selected: PaletteItem? {
@@ -72,6 +76,21 @@ final class PaletteModel: ObservableObject {
         let scan = SnippetLibrary.scan(from: snippetsDirectory)
         snippets = scan.snippets
         invalidSnippets = scan.invalid
+    }
+
+    /// System Settings panes change only with macOS, so scan once at launch.
+    func loadSettingsPanes() {
+        guard settingsPanes.isEmpty, settingsScanTask == nil else { return }
+        settingsScanTask = Task { [weak self] in
+            let panes = await SettingsCatalog.load()
+            guard let self else { return }
+            self.settingsScanTask = nil
+            NSLog("Heycast: catalog: %d settings panes", panes.count)
+            guard panes != self.settingsPanes else { return }
+            let previousSelection = self.selected
+            self.settingsPanes = panes
+            self.updateResults(keepingSelection: previousSelection)
+        }
     }
 
     /// Rescans the install roots on every open, so an app installed while
@@ -123,6 +142,7 @@ final class PaletteModel: ObservableObject {
             applications: scope == .all ? applications : [],
             snippets: snippets,
             invalidSnippets: scope == .snippets ? invalidSnippets : [],
+            settingsPanes: scope == .all ? settingsPanes : [],
             commands: scope == .all ? PaletteCommand.allCases : [],
             matching: query,
             usage: usage
@@ -272,6 +292,8 @@ struct PaletteView: View {
             return "↩ paste   ⌘↩ reveal   ⌥⌘C path   esc"
         case .invalidSnippet:
             return "⌘↩ reveal   ⌥⌘C path   esc"
+        case .settingsPane:
+            return "↩ open   esc"
         case .command:
             return "↩ run   esc"
         }
@@ -341,6 +363,11 @@ private struct PaletteRow: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .help(issue.reason)
+                } else if item.settingsPane != nil {
+                    Text("System Settings")
+                        .font(.system(size: 12))
+                        .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                        .lineLimit(1)
                 }
             }
             .padding(.horizontal, 10)
@@ -369,6 +396,16 @@ private struct PaletteRow: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 14))
                 .foregroundStyle(isSelected ? .white : .orange)
+        case .settingsPane(let pane):
+            if pane.bundleIdentifier == SettingsCatalog.batteryBundleIdentifier {
+                Image(systemName: "battery.100")
+                    .font(.system(size: 14))
+                    .foregroundStyle(isSelected ? .white : .secondary)
+            } else {
+                Image(nsImage: ApplicationIconCache.shared.image(for: pane.url))
+                    .resizable()
+                    .interpolation(.high)
+            }
         case .command(let command):
             Image(systemName: command.symbol)
                 .font(.system(size: 14))

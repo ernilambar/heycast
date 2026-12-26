@@ -5,7 +5,7 @@ import SwiftUI
 
 /// One settings tab: the pane's content scrolls while the config status and
 /// footer actions stay pinned to the bottom.
-struct SettingsPane<Content: View>: View {
+struct SettingsTab<Content: View>: View {
     @ObservedObject var model: SettingsModel
     private let content: Content
 

@@ -67,4 +67,30 @@ import Testing
         model.reset(scope: .all)
         #expect(model.results.allSatisfy { $0.invalidSnippet == nil })
     }
+
+    @Test func snippetsScopeExcludesSettingsPanes() {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("heycast-palette-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let pane = SettingsPane(
+            bundleIdentifier: "com.apple.wifi-settings-extension",
+            name: "Wi-Fi",
+            url: URL(fileURLWithPath: "/System/Library/ExtensionKit/Extensions/Wi-Fi.appex")
+        )
+        let model = PaletteModel(
+            usageStore: UsageStore(fileURL: directory.appendingPathComponent("usage.json")),
+            snippetsDirectory: directory,
+            settingsPanes: [pane]
+        )
+
+        model.reset(scope: .snippets)
+        model.query = "wifi"
+        #expect(model.results.allSatisfy { $0.settingsPane == nil })
+
+        model.reset(scope: .all)
+        model.query = "wifi"
+        #expect(model.results.contains { $0.settingsPane == pane })
+    }
 }

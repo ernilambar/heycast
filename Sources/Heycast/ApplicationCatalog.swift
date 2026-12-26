@@ -244,11 +244,30 @@ enum ApplicationSearch {
         return comparison == .orderedAscending
     }
 
+    /// Matches a settings pane by name or by name without hyphens, so `wifi`
+    /// is an exact match for "Wi‑Fi" instead of only a subsequence.
+    static func paneMatch(candidate: String, query: String) -> NameMatch? {
+        let withoutHyphens = candidate
+            .replacingOccurrences(of: "-", with: "")
+            .replacingOccurrences(of: "\u{2010}", with: "")
+            .replacingOccurrences(of: "\u{2011}", with: "")
+        return [
+            nameMatch(candidate: candidate, query: query),
+            nameMatch(candidate: withoutHyphens, query: query)
+        ]
+        .compactMap { $0 }
+        .min { ($0.tier, $0.detail) < ($1.tier, $1.detail) }
+    }
+
     static func folded(_ string: String) -> String {
-        string.folding(
-            options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
-            locale: .current
-        )
+        string
+            .replacingOccurrences(of: "\u{2010}", with: "-")
+            .replacingOccurrences(of: "\u{2011}", with: "-")
+            .replacingOccurrences(of: "\u{00A0}", with: " ")
+            .folding(
+                options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+                locale: .current
+            )
     }
 
     private static func words(in string: String) -> [String] {

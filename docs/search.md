@@ -4,6 +4,9 @@
 
 - `.app` bundles under `/Applications`, `/System/Applications` and
   `~/Applications`, including symlinked bundles such as Safari.
+- System Settings panes from `/System/Library/ExtensionKit/Extensions/*.appex`,
+  loaded once at launch. Niche panes and panes that need specific hardware or
+  accounts are excluded.
 - Snippets from the snippets folder. See [snippets.md](snippets.md).
 - Every palette open rescans the install roots in the background, so an app
   installed while Heycast runs appears on the next open. Opens that arrive
@@ -16,6 +19,11 @@
   word-prefix, substring, subsequence. Usage breaks ties inside a tier.
 - Snippets use the same tiers against their keyword and name; the better
   match counts. The exact keyword (case-sensitive) always ranks first.
+- Settings panes use the same tiers against their name and their name without
+  hyphens, so `wifi` and `wi-fi` both find "Wi‑Fi" and `wifi` is an exact
+  match. They appear only in the all scope and never on an empty query.
+  Usage only applies to apps, so an app with history outranks a pane in the
+  same tier.
 - Invalid snippet files appear after the results in the snippets scope, with
   the validation reason, and `⌘↩` reveals them in Finder.
 - Empty query: frequently and recently launched apps first, then the rest
@@ -50,7 +58,9 @@ no prefix, `>` grammar or separate mode.
 | `⌥⌘C` | Copy its path |
 | `⌥⌘B` | Copy an app's bundle identifier, when it has one |
 
-The footer lists only the actions that work for the selected row.
+The footer lists only the actions that work for the selected row. System
+Settings pane rows have no file to reveal or copy and no bundle-identifier
+action, so `↩` opens the pane and the footer shows only `↩ open   esc`.
 
 ## Usage history
 

@@ -65,7 +65,8 @@ final class PaletteController: NSObject, NSWindowDelegate {
         panel.setContentSize(size)
 
         // Scan once at launch so the first palette open already has results;
-        // every open rescans in the background.
+        // every open rescans apps in the background.
+        model.loadSettingsPanes()
         model.refreshApplications()
     }
 
@@ -134,6 +135,8 @@ final class PaletteController: NSObject, NSWindowDelegate {
             // Nothing to paste; show the file that needs fixing.
             hide()
             NSWorkspace.shared.activateFileViewerSelecting([issue.url])
+        case .settingsPane(let pane):
+            open(pane)
         case .command(let command):
             hide()
             onCommand?(command)
@@ -193,6 +196,19 @@ final class PaletteController: NSObject, NSWindowDelegate {
             } else {
                 UsageStore.shared.recordLaunch(of: app)
             }
+        }
+    }
+
+    private func open(_ pane: SettingsPane) {
+        hide()
+
+        guard let url = URL(string: "x-apple.systempreferences:\(pane.bundleIdentifier)") else {
+            Toast.show("Could not open \(pane.name).")
+            return
+        }
+        if !NSWorkspace.shared.open(url) {
+            NSLog("Heycast: could not open settings pane %@", pane.bundleIdentifier)
+            Toast.show("Could not open \(pane.name).")
         }
     }
 

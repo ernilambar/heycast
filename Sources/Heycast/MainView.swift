@@ -8,7 +8,7 @@ struct MainView: View {
 
     var body: some View {
         TabView(selection: $model.tab) {
-            SettingsPane(model: model.settings) {
+            SettingsTab(model: model.settings) {
                 GeneralSettingsPane(model: model.settings)
             }
             .tabItem {
@@ -16,7 +16,7 @@ struct MainView: View {
             }
             .tag(MainTab.general)
 
-            SettingsPane(model: model.settings) {
+            SettingsTab(model: model.settings) {
                 ShortcutsSettingsPane(model: model.settings)
             }
             .tabItem {
@@ -24,7 +24,7 @@ struct MainView: View {
             }
             .tag(MainTab.shortcuts)
 
-            SettingsPane(model: model.settings) {
+            SettingsTab(model: model.settings) {
                 SnippetsSettingsPane(model: model.settings)
             }
             .tabItem {
