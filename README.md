@@ -40,7 +40,7 @@ everything with `brew uninstall --zap --cask heycast`.
   path, `⌥⌘B` copies an app's bundle identifier.
 - Type `Sleep`, `Open Permissions` or `Open Config` to run a built-in command.
 - All shortcuts are configurable; see [docs/keymaps.md](docs/keymaps.md).
-  Search ranks frequent and recent apps higher; see [docs/search.md](docs/search.md).
+  Search ranks frequent and recent apps higher; see [docs/palette.md](docs/palette.md).
 
 ## Snippets
 

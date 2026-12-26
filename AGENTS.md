@@ -83,7 +83,7 @@ Local bundles are `Heycast Dev` (`net.nilambar.heycast.dev`), not
   `AppDelegate.perform(_:toggling:)`, update `docs/keymaps.md` and
   `CHANGELOG.md`.
 - **User-facing change:** update its reference — shortcuts
-  `docs/keymaps.md`, snippets `docs/snippets.md`, ranking `docs/search.md`,
+  `docs/keymaps.md`, snippets `docs/snippets.md`, palette `docs/palette.md`,
   install/usage `README.md`. Architecture, build and signing go to `CONTRIBUTING.md`.
 - **Config-format change:** dev and release share
   `~/Library/Application Support/net.nilambar.heycast/`. Back it up first:

@@ -202,7 +202,7 @@ requirement and publishes the zip and `SHA256SUMS`.
 | `Resources/` | `Info.plist` (version), `release-identity.txt`, app icon |
 | `scripts/` | build, bundle, signing and icon scripts; `Makefile` wraps them |
 | `.github/workflows/` | `ci.yml` (tests, manual signing job), `release.yml` (tag release) |
-| `docs/` | user references: keymaps, search, snippets |
+| `docs/` | user references: keymaps, palette, snippets |
 
 ## Tests
 
