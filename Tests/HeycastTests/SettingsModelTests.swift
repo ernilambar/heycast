@@ -82,6 +82,39 @@ import Testing
         #expect(saved.snippetsDirectory == nil)
     }
 
+    @Test func togglingTheMenuBarIconWritesConfigAndApplies() throws {
+        var applied = 0
+        let (model, directory) = try makeModel { applied += 1 }
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let configURL = directory.appendingPathComponent("config.json")
+        model.reload()
+        #expect(model.showsMenuBarIcon)
+
+        model.setShowsMenuBarIcon(false)
+        #expect(applied == 1)
+        #expect(AppConfig.load(from: configURL).showMenuBarIcon == false)
+
+        model.setShowsMenuBarIcon(true)
+        #expect(applied == 2)
+        #expect(AppConfig.load(from: configURL).showMenuBarIcon == nil)
+    }
+
+    @Test func savingAShortcutKeepsTheMenuBarIconHidden() throws {
+        let (model, directory) = try makeModel()
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let configURL = directory.appendingPathComponent("config.json")
+        try #"{"showMenuBarIcon":false}"#
+            .write(to: configURL, atomically: true, encoding: .utf8)
+
+        model.reload()
+        #expect(model.showsMenuBarIcon == false)
+        model.setShortcut(HotKey.parse("ctrl+alt+k"), for: .palette)
+
+        #expect(AppConfig.load(from: configURL).showMenuBarIcon == false)
+    }
+
     @Test func systemOwnedShortcutIsReportedAsAnIssue() throws {
         let (model, directory) = try makeModel()
         defer { try? FileManager.default.removeItem(at: directory) }

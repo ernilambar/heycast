@@ -43,6 +43,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         main?.refreshPermissions()
     }
 
+    /// Launching the app again opens Settings: the way back when the menu-bar
+    /// icon is hidden and the palette shortcut is disabled or taken.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        main?.show(.general)
+        return false
+    }
+
     private func configureMainWindow() {
         let snippetsDirectory: () -> URL = { [weak self] in
             self?.snippetsDirectory ?? SupportDirectory.defaultSnippets
@@ -80,6 +87,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             config = AppConfig()
         }
+        statusItem?.isVisible = config.showMenuBarIcon ?? true
+
         let keymap = config.resolvedKeymap()
         if keymap != self.keymap {
             installKeymap(keymap)
@@ -272,6 +281,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             main?.show(.permissions)
         case .openConfig:
             main?.editConfig()
+        case .openSettings:
+            main?.show(.general)
+        case .quit:
+            NSApp.terminate(nil)
         }
     }
 

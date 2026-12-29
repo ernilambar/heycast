@@ -15,6 +15,9 @@ struct AppConfig: Decodable {
     /// Path to the snippets folder. `~` expands to the home directory and
     /// relative paths resolve against the config file's own directory.
     var snippetsDirectory: String?
+
+    /// Whether the menu-bar icon is shown. Missing means shown.
+    var showMenuBarIcon: Bool?
 }
 
 extension AppConfig {
@@ -177,6 +180,7 @@ extension AppConfig {
     static func save(
         keymaps: [String: String],
         snippetsDirectory: String?,
+        showMenuBarIcon: Bool,
         at url: URL = SupportDirectory.configFile
     ) throws {
         try FileManager.default.createDirectory(
@@ -204,6 +208,11 @@ extension AppConfig {
         } else {
             object.removeValue(forKey: "snippetsDirectory")
         }
+        if showMenuBarIcon {
+            object.removeValue(forKey: "showMenuBarIcon")
+        } else {
+            object["showMenuBarIcon"] = false
+        }
 
         let data = try JSONSerialization.data(
             withJSONObject: object,
@@ -221,7 +230,7 @@ extension AppConfig {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(
             ConfigTemplate(
-                comment: "Bind commands under keymaps by action name, e.g. \"window.left\": \"ctrl+alt+left\"; an empty string disables one, and an action left out keeps its default. Actions: \(actions). snippetsDirectory is optional and defaults to the snippets folder next to this file. The Settings window edits this file; changes apply immediately.",
+                comment: "Bind commands under keymaps by action name, e.g. \"window.left\": \"ctrl+alt+left\"; an empty string disables one, and an action left out keeps its default. Actions: \(actions). snippetsDirectory is optional and defaults to the snippets folder next to this file. showMenuBarIcon is optional; false hides the menu-bar icon. The Settings window edits this file; changes apply immediately.",
                 keymaps: [:]
             )
         )

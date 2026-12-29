@@ -13,6 +13,7 @@ final class SettingsModel: ObservableObject {
     /// custom path is written only while this is false, so resetting drops the
     /// key instead of pinning today's default path.
     @Published private(set) var isUsingDefaultSnippetsDirectory = true
+    @Published private(set) var showsMenuBarIcon = true
     @Published private(set) var launchAtLogin: LoginItem.State = .disabled
     @Published private(set) var recording: KeymapAction?
     @Published private(set) var issues: [KeymapAction: String] = [:]
@@ -99,6 +100,7 @@ final class SettingsModel: ObservableObject {
         let configured = config.snippetsDirectory?
             .trimmingCharacters(in: .whitespacesAndNewlines)
         isUsingDefaultSnippetsDirectory = configured?.isEmpty ?? true
+        showsMenuBarIcon = config.showMenuBarIcon ?? true
         launchAtLogin = LoginItem.state
         configIssues = config.keymapIssues()
         let unknown = config.unknownKeymapActions
@@ -166,6 +168,14 @@ final class SettingsModel: ObservableObject {
         NSWorkspace.shared.activateFileViewerSelecting([snippetsDirectory()])
     }
 
+    // MARK: - Menu-bar icon
+
+    func setShowsMenuBarIcon(_ shown: Bool) {
+        guard showsMenuBarIcon != shown else { return }
+        showsMenuBarIcon = shown
+        save()
+    }
+
     // MARK: - Login item
 
     func setLaunchAtLogin(_ enabled: Bool) {
@@ -211,6 +221,7 @@ final class SettingsModel: ObservableObject {
             try AppConfig.save(
                 keymaps: keymaps,
                 snippetsDirectory: isUsingDefaultSnippetsDirectory ? nil : snippetsPath,
+                showMenuBarIcon: showsMenuBarIcon,
                 at: configURL
             )
             errorMessage = nil

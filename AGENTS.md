@@ -66,7 +66,8 @@ Dev bundle: `Heycast Dev` (`net.nilambar.heycast.dev`), not `Heycast.app`.
 | `SupportDirectory.swift` | Application Support folder |
 | `Tests/HeycastTests/` | pure-logic suites only |
 
-`config.json`: `keymaps` (action → shortcut), optional `snippetsDirectory`.
+`config.json`: `keymaps` (action → shortcut), optional `snippetsDirectory`,
+optional `showMenuBarIcon` (written only when `false`).
 
 ## Recipes
 
