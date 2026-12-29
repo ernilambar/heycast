@@ -1,6 +1,6 @@
 # Changelog
 
-## X.X.X - YYYY-MM-DD
+## 0.2.11 - 2026-12-29
 - Added: Show Menu Bar Icon in Settings hides or shows the menu-bar icon.
 - Added: Open Settings and Quit Heycast palette commands.
 - Changed: Opening Heycast while it is running shows Settings.
