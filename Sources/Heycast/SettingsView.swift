@@ -254,7 +254,7 @@ struct GeneralSettingsPane: View {
                 .toggleStyle(.switch)
                 .font(.system(size: 13))
 
-                Text("When hidden, open Heycast again to get back to Settings. Window commands without a shortcut are only in this menu.")
+                Text("When hidden, open Heycast again to see Settings.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
