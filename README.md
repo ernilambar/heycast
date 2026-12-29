@@ -45,7 +45,8 @@ everything with `brew uninstall --zap --cask heycast`.
 - `↑`/`↓` moves, `↩` opens the selected app, pastes the snippet or runs the
   command, `esc` closes. On a row, `⌘↩` reveals the file, `⌥⌘C` copies its
   path, `⌥⌘B` copies an app's bundle identifier.
-- Type `Sleep`, `Open Permissions` or `Open Config` to run a built-in command.
+- Type `Sleep`, `Open Settings`, `Open Permissions`, `Open Config` or
+  `Quit Heycast` to run a built-in command.
 - All shortcuts are configurable; see [docs/keymaps.md](docs/keymaps.md).
   Search ranks frequent and recent apps higher; see [docs/palette.md](docs/palette.md).
 
@@ -78,12 +79,14 @@ item switches to its tab instead of opening another window.
 The settings tabs record shortcuts, pick the snippets folder and turn Launch at
 Login on or off. Changes apply immediately. "Use Default" clears a custom
 snippets folder; the folder itself is created automatically, so keep it empty
-for no snippets. The shared footer has "Reveal" and "Edit Config…"; the latter
-opens `config.json` for keys without a UI.
+for no snippets. "Show Menu Bar Icon" hides the menu-bar item; to get back to
+Settings, open Heycast again or run `Open Settings` from the palette. The
+shared footer has "Reveal" and "Edit Config…"; the latter opens `config.json`
+for keys without a UI.
 
 All files live in `~/Library/Application Support/net.nilambar.heycast/`; the
-only config keys so far are `keymaps` (empty string disables an action) and
-`snippetsDirectory`.
+only config keys so far are `keymaps` (empty string disables an action),
+`snippetsDirectory` and `showMenuBarIcon` (`false` hides the icon).
 
 ## Privacy
 

@@ -67,7 +67,7 @@ private func temporaryDirectory() throws -> URL {
         ] {
             try original.write(to: file, atomically: true, encoding: .utf8)
             #expect(throws: AppConfig.SaveError.self) {
-                try AppConfig.save(keymaps: ["palette": "alt+space"], snippetsDirectory: nil, at: file)
+                try AppConfig.save(keymaps: ["palette": "alt+space"], snippetsDirectory: nil, showMenuBarIcon: true, at: file)
             }
             #expect(try String(contentsOf: file, encoding: .utf8) == original)
         }
@@ -133,6 +133,7 @@ private func temporaryDirectory() throws -> URL {
         try AppConfig.save(
             keymaps: ["palette": "alt+space", "snippets": ""],
             snippetsDirectory: "/tmp/snippets",
+            showMenuBarIcon: true,
             at: file
         )
 
@@ -147,5 +148,17 @@ private func temporaryDirectory() throws -> URL {
         ) as? [String: Any]
         #expect(object?["_comment"] as? String == "keep me")
         #expect((object?["unrelated"] as? [String: Any])?["nested"] as? Bool == true)
+    }
+
+    @Test func menuBarIconKeyIsWrittenOnlyWhenHidden() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let file = directory.appendingPathComponent("config.json")
+        try AppConfig.save(keymaps: [:], snippetsDirectory: nil, showMenuBarIcon: false, at: file)
+        #expect(AppConfig.load(from: file).showMenuBarIcon == false)
+
+        try AppConfig.save(keymaps: [:], snippetsDirectory: nil, showMenuBarIcon: true, at: file)
+        #expect(AppConfig.load(from: file).showMenuBarIcon == nil)
     }
 }

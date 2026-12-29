@@ -135,7 +135,7 @@ private func pane(_ name: String, bundle: String) -> SettingsPane {
 
         #expect(
             ranked.map(\.title)
-                == [";sig", "Open Config", "Open Permissions", "Sleep"]
+                == [";sig", "Open Config", "Open Permissions", "Open Settings", "Quit Heycast", "Sleep"]
         )
     }
 

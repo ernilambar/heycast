@@ -11,6 +11,8 @@ enum PaletteCommand: String, CaseIterable, Identifiable, Sendable {
     case sleep
     case openPermissions
     case openConfig
+    case openSettings
+    case quit
 
     var id: String { rawValue }
 
@@ -19,6 +21,8 @@ enum PaletteCommand: String, CaseIterable, Identifiable, Sendable {
         case .sleep: "Sleep"
         case .openPermissions: "Open Permissions"
         case .openConfig: "Open Config"
+        case .openSettings: "Open Settings"
+        case .quit: "Quit Heycast"
         }
     }
 
@@ -27,6 +31,8 @@ enum PaletteCommand: String, CaseIterable, Identifiable, Sendable {
         case .sleep: "moon.zzz.fill"
         case .openPermissions: "hand.raised.fill"
         case .openConfig: "doc.text.fill"
+        case .openSettings: "gearshape.fill"
+        case .quit: "power"
         }
     }
 }

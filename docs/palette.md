@@ -41,6 +41,8 @@ no prefix, `>` grammar or separate mode.
 | `Sleep` | Sleeps the Mac (runs `/usr/bin/pmset sleepnow`) |
 | `Open Permissions` | Opens the window on the Permissions tab |
 | `Open Config` | Opens `config.json` in the default editor |
+| `Open Settings` | Opens the window on the General tab, also when the menu-bar icon is hidden |
+| `Quit Heycast` | Quits the app |
 
 - Commands are matched by name with the same tiers as applications.
 - They do not appear in the snippets scope and have no global shortcut.

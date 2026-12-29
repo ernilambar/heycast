@@ -240,6 +240,24 @@ struct GeneralSettingsPane: View {
                         .buttonStyle(.link)
                         .font(.system(size: 11))
                 }
+
+                Divider()
+                    .padding(.vertical, 6)
+
+                Toggle(
+                    "Show Menu Bar Icon",
+                    isOn: Binding(
+                        get: { model.showsMenuBarIcon },
+                        set: { model.setShowsMenuBarIcon($0) }
+                    )
+                )
+                .toggleStyle(.switch)
+                .font(.system(size: 13))
+
+                Text("When hidden, open Heycast again to get back to Settings. Window commands without a shortcut are only in this menu.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
