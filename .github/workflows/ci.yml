@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Validate changelog
-        run: npx --yes @nilambar/flatlog@3.2 validate
+        run: npx --yes @nilambar/flatlog@3.3 validate
       - name: Run unit tests
         run: make test
 

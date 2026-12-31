@@ -81,9 +81,9 @@ optional `showMenuBarIcon` (written only when `false`).
 - **Config format:** dev and release share
   `~/Library/Application Support/net.nilambar.heycast/`. Back up first:
   `cp -R "$HOME/Library/Application Support/net.nilambar.heycast" ~/heycast-backup`.
-- **Changelog:** `npx --yes @nilambar/flatlog@3.2 bullet "Added: ..."`
+- **Changelog:** `npx --yes @nilambar/flatlog@3.3 bullet "Added: ..."`
   (`Added:`, `Changed:`, `Fixed:`). Releases:
-  `npx --yes @nilambar/flatlog@3.2 release <version>`,
+  `npx --yes @nilambar/flatlog@3.3 release <version>`,
   `... validate <version>`, then `... next`.
 
 ## Safety
@@ -105,7 +105,7 @@ details in `CONTRIBUTING.md`.
 ## Quality Gate
 
 All must exit 0, in order: `make test`,
-`npx --yes @nilambar/flatlog@3.2 validate`, `make bundle`.
+`npx --yes @nilambar/flatlog@3.3 validate`, `make bundle`.
 
 `make bundle-release` is the CI release gate; fails locally without the
 release identity.
