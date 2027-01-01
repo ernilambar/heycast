@@ -17,13 +17,13 @@ snippets.
 
 ## Front matter
 
-| Field | Required | Values |
-|---|---|---|
-| `keyword` | Yes | Trigger, e.g. `;sig` |
-| `name` | No | Palette title; defaults to `keyword` |
-| `type` | No | `text` (default) or `script` |
-| `script` | No | Path to an executable; overrides `type` and the body |
-| `format` | No | `text` (default) or `html` |
+| Field     | Required | Values                                               |
+| --------- | -------- | ---------------------------------------------------- |
+| `keyword` | Yes      | Trigger, e.g. `;sig`                                 |
+| `name`    | No       | Palette title; defaults to `keyword`                 |
+| `type`    | No       | `text` (default) or `script`                         |
+| `script`  | No       | Path to an executable; overrides `type` and the body |
+| `format`  | No       | `text` (default) or `html`                           |
 
 The file must start with `---`. One `key: value` per line.
 
@@ -34,10 +34,10 @@ needed. **Check every existing keyword before picking one.**
 
 - **No keyword may contain another.**
 
-  | Existing | New | Problem |
-  |---|---|---|
+  | Existing  | New          | Problem                                                                           |
+  | --------- | ------------ | --------------------------------------------------------------------------------- |
   | `;reject` | `;rejection` | `;reject` never fires inline: it waits for the longer keyword, even after a space |
-  | `ject` | `;rejection` | `ject` fires while `;rejection` is being typed |
+  | `ject`    | `;rejection` | `ject` fires while `;rejection` is being typed                                    |
 
 - **Fix a clash with distinct names or a closing character.** `;rejshort` and
   `;rejlong`, or `;reject;` and `;rejection;`.
@@ -55,6 +55,7 @@ Text:
 keyword: ;now
 name: Log timestamp
 ---
+
 Logged at {date} {time}.
 ```
 
@@ -66,6 +67,7 @@ keyword: ;update
 name: Status update
 format: html
 ---
+
 <p>Your request has been <strong>received</strong>.</p>
 ```
 
@@ -77,6 +79,7 @@ keyword: ;today
 name: Today
 type: script
 ---
+
 #!/bin/sh
 date +%Y-%m-%d
 ```

@@ -13,16 +13,17 @@ macOS menu-bar launcher: apps, snippets, window snapping. Accessory app
 
 ## Commands
 
-| Command | Effect |
-|---|---|
-| `make run` | debug build, install `/Applications/Heycast Dev.app`, quit all copies, launch |
-| `make test` | full suite; `make test FILTER=KeymapTests` runs one |
-| `make bundle` | release build + arm64 check + zip to `dist/` (overwrites); dev identity, else ad-hoc with warning |
-| `make bundle-release` | same, requires "Heycast", never falls back |
-| `make stop` | quit running instance |
-| `make dev-cert` / `make release-cert` | one-time signing identities |
-| `make reset-permissions` | destructive; see [Safety](#safety) |
-| `make clean` | remove `.build/`, `dist/` |
+| Command                               | Effect                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `make run`                            | debug build, install `/Applications/Heycast Dev.app`, quit all copies, launch                     |
+| `make test`                           | full suite; `make test FILTER=KeymapTests` runs one                                               |
+| `make bundle`                         | release build + arm64 check + zip to `dist/` (overwrites); dev identity, else ad-hoc with warning |
+| `make bundle-release`                 | same, requires "Heycast", never falls back                                                        |
+| `make stop`                           | quit running instance                                                                             |
+| `make dev-cert` / `make release-cert` | one-time signing identities                                                                       |
+| `make reset-permissions`              | destructive; see [Safety](#safety)                                                                |
+| `make clean`                          | remove `.build/`, `dist/`                                                                         |
+| `npx prettier@3 --write "**/*.md"`    | format Markdown after edits                                                                       |
 
 Dev bundle: `Heycast Dev` (`net.nilambar.heycast.dev`), not `Heycast.app`.
 
@@ -53,18 +54,18 @@ Dev bundle: `Heycast Dev` (`net.nilambar.heycast.dev`), not `Heycast.app`.
 
 ## Where things live
 
-| Path | Ownership |
-|---|---|
-| `HeycastApp.swift`, `AppDelegate.swift` | entry point, status bar, panel lifecycle, action dispatch |
-| `AppConfig.swift`, `Keymap.swift` | `config.json`, keymap actions and defaults |
-| `HotKey.swift`, `HotKeyController.swift` | shortcut parsing, Carbon registration |
-| `Palette*.swift` | palette panel, results, ranking |
-| `SettingsCatalog.swift` | System Settings pane catalog |
-| `Snippet*.swift` | front matter, placeholders, expansion, scripts, paste |
-| `WindowManager.swift`, `WindowAction.swift` | window snapping and undo |
-| `SettingsModel.swift`, `Permission*.swift` | settings writes, TCC status, Permissions tab |
-| `SupportDirectory.swift` | Application Support folder |
-| `Tests/HeycastTests/` | pure-logic suites only |
+| Path                                        | Ownership                                                 |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `HeycastApp.swift`, `AppDelegate.swift`     | entry point, status bar, panel lifecycle, action dispatch |
+| `AppConfig.swift`, `Keymap.swift`           | `config.json`, keymap actions and defaults                |
+| `HotKey.swift`, `HotKeyController.swift`    | shortcut parsing, Carbon registration                     |
+| `Palette*.swift`                            | palette panel, results, ranking                           |
+| `SettingsCatalog.swift`                     | System Settings pane catalog                              |
+| `Snippet*.swift`                            | front matter, placeholders, expansion, scripts, paste     |
+| `WindowManager.swift`, `WindowAction.swift` | window snapping and undo                                  |
+| `SettingsModel.swift`, `Permission*.swift`  | settings writes, TCC status, Permissions tab              |
+| `SupportDirectory.swift`                    | Application Support folder                                |
+| `Tests/HeycastTests/`                       | pure-logic suites only                                    |
 
 `config.json`: `keymaps` (action → shortcut), optional `snippetsDirectory`,
 optional `showMenuBarIcon` (written only when `false`).
@@ -81,9 +82,9 @@ optional `showMenuBarIcon` (written only when `false`).
 - **Config format:** dev and release share
   `~/Library/Application Support/net.nilambar.heycast/`. Back up first:
   `cp -R "$HOME/Library/Application Support/net.nilambar.heycast" ~/heycast-backup`.
-- **Changelog:** `npx --yes @nilambar/flatlog@3.3 bullet "Added: ..."`
+- **Changelog:** `npx --yes @nilambar/flatlog@3.4.0 bullet "Added: ..."`
   (`Added:`, `Changed:`, `Fixed:`). Releases:
-  `npx --yes @nilambar/flatlog@3.3 release <version>`,
+  `npx --yes @nilambar/flatlog@3.4.0 release <version>`,
   `... validate <version>`, then `... next`.
 
 ## Safety
@@ -104,8 +105,8 @@ details in `CONTRIBUTING.md`.
 
 ## Quality Gate
 
-All must exit 0, in order: `make test`,
-`npx --yes @nilambar/flatlog@3.3 validate`, `make bundle`.
+All must exit 0, in order: `make test`, `npx prettier@3 --check "**/*.md"`,
+`npx --yes @nilambar/flatlog@3.4.0 validate`, `make bundle`.
 
 `make bundle-release` is the CI release gate; fails locally without the
 release identity.

@@ -36,13 +36,13 @@
 Built-in commands are ordinary rows in the all scope. Type their name; there is
 no prefix, `>` grammar or separate mode.
 
-| Command | Does |
-|---|---|
-| `Sleep` | Sleeps the Mac (runs `/usr/bin/pmset sleepnow`) |
-| `Open Permissions` | Opens the window on the Permissions tab |
-| `Open Config` | Opens `config.json` in the default editor |
-| `Open Settings` | Opens the window on the General tab, also when the menu-bar icon is hidden |
-| `Quit Heycast` | Quits the app |
+| Command            | Does                                                                       |
+| ------------------ | -------------------------------------------------------------------------- |
+| `Sleep`            | Sleeps the Mac (runs `/usr/bin/pmset sleepnow`)                            |
+| `Open Permissions` | Opens the window on the Permissions tab                                    |
+| `Open Config`      | Opens `config.json` in the default editor                                  |
+| `Open Settings`    | Opens the window on the General tab, also when the menu-bar icon is hidden |
+| `Quit Heycast`     | Quits the app                                                              |
 
 - Commands are matched by name with the same tiers as applications.
 - They do not appear in the snippets scope and have no global shortcut.
@@ -54,11 +54,11 @@ no prefix, `>` grammar or separate mode.
 
 ## Row actions
 
-| Keys | Action |
-|---|---|
-| `⌘↩` | Reveal the selected app or snippet file in Finder |
-| `⌥⌘C` | Copy its path |
-| `⌥⌘B` | Copy an app's bundle identifier, when it has one |
+| Keys  | Action                                            |
+| ----- | ------------------------------------------------- |
+| `⌘↩`  | Reveal the selected app or snippet file in Finder |
+| `⌥⌘C` | Copy its path                                     |
+| `⌥⌘B` | Copy an app's bundle identifier, when it has one  |
 
 The footer lists only the actions that work for the selected row. System
 Settings pane rows have no file to reveal or copy and no bundle-identifier

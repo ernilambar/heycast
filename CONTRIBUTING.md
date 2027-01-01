@@ -78,7 +78,7 @@ across PRs while the dev identity is unchanged; if snippets or window actions
 do nothing, `make reset-permissions` and grant again.
 
 The CI gate is the [Quality Gate](AGENTS.md#quality-gate): `make test`,
-`npx @nilambar/flatlog@3.3 validate`, `make bundle`. A user-facing PR needs a
+`npx @nilambar/flatlog@3.4.0 validate`, `make bundle`. A user-facing PR needs a
 `CHANGELOG.md` bullet.
 
 ## Back to the Homebrew release
@@ -104,6 +104,7 @@ The CI gate is the [Quality Gate](AGENTS.md#quality-gate): `make test`,
 
    It keeps Accessibility; if not,
    `tccutil reset Accessibility net.nilambar.heycast` and grant once more.
+
 4. If a dev build changed `config.json`, restore it:
 
    ```sh
@@ -117,10 +118,10 @@ committed `AppIcon.icns`.
 
 ## Release signing
 
-| Identity | Used by | Created by |
-| --- | --- | --- |
-| `Heycast Dev` | `make run`, `make bundle` locally | `make dev-cert` |
-| `Heycast` | every published build, CI only | `make release-cert` |
+| Identity      | Used by                           | Created by          |
+| ------------- | --------------------------------- | ------------------- |
+| `Heycast Dev` | `make run`, `make bundle` locally | `make dev-cert`     |
+| `Heycast`     | every published build, CI only    | `make release-cert` |
 
 `Heycast` is a self-signed, ten-year code-signing certificate. It is the TCC
 key for every installed copy: rotating it silently resets Accessibility for all
@@ -183,11 +184,11 @@ One release per completed plan phase; semver, `0.x`. `CHANGELOG.md` uses
 [flatlog](https://github.com/ernilambar/flatlog).
 
 1. Bump both keys in `Resources/Info.plist`.
-2. `npx @nilambar/flatlog@3.3 release X.Y.Z` (skip if the header exists), then
-   `npx @nilambar/flatlog@3.3 validate X.Y.Z`.
+2. `npx @nilambar/flatlog@3.4.0 release X.Y.Z` (skip if the header exists), then
+   `npx @nilambar/flatlog@3.4.0 validate X.Y.Z`.
 3. `make test && make bundle`; check `dist/`. Optionally run the signing job.
 4. `git tag -a vX.Y.Z -m vX.Y.Z && git push origin main vX.Y.Z`.
-5. `npx @nilambar/flatlog@3.3 next`.
+5. `npx @nilambar/flatlog@3.4.0 next`.
 
 The tag runs `release.yml`: after approval it checks the version and
 changelog, tests, signs with the release identity (never ad-hoc), verifies the
@@ -195,14 +196,14 @@ requirement and publishes the zip and `SHA256SUMS`.
 
 ## Layout
 
-| Path | Contents |
-| --- | --- |
-| `Sources/Heycast/` | the app, one concern per file, named for it (see [AGENTS.md](AGENTS.md#where-things-live)) |
-| `Tests/HeycastTests/` | Swift Testing suites for the pure logic |
-| `Resources/` | `Info.plist` (version), `release-identity.txt`, app icon |
-| `scripts/` | build, bundle, signing and icon scripts; `Makefile` wraps them |
-| `.github/workflows/` | `ci.yml` (tests, manual signing job), `release.yml` (tag release) |
-| `docs/` | user references: keymaps, palette, snippets |
+| Path                  | Contents                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `Sources/Heycast/`    | the app, one concern per file, named for it (see [AGENTS.md](AGENTS.md#where-things-live)) |
+| `Tests/HeycastTests/` | Swift Testing suites for the pure logic                                                    |
+| `Resources/`          | `Info.plist` (version), `release-identity.txt`, app icon                                   |
+| `scripts/`            | build, bundle, signing and icon scripts; `Makefile` wraps them                             |
+| `.github/workflows/`  | `ci.yml` (tests, manual signing job), `release.yml` (tag release)                          |
+| `docs/`               | user references: keymaps, palette, snippets                                                |
 
 ## Tests
 

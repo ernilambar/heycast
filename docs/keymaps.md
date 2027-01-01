@@ -15,25 +15,25 @@ name; each value is a shortcut string.
 
 ## Actions
 
-| Action | Default | Does |
-|---|---|---|
-| `palette` | `alt+space` | Toggle the full apps-and-snippets palette |
-| `snippets` | `alt+shift+space` | Open the palette with snippets only |
-| `window.left` | `ctrl+alt+left` | Fill the left half |
-| `window.right` | `ctrl+alt+right` | Fill the right half |
-| `window.top` | `ctrl+alt+up` | Fill the top half |
-| `window.bottom` | `ctrl+alt+down` | Fill the bottom half |
-| `window.maximize` | `ctrl+alt+return` | Maximize the focused window |
-| `window.center` | `ctrl+alt+c` | Center without resizing |
-| `window.topLeft` | — | Top-left quarter |
-| `window.topRight` | — | Top-right quarter |
-| `window.bottomLeft` | — | Bottom-left quarter |
-| `window.bottomRight` | — | Bottom-right quarter |
-| `window.leftThird` | — | Fill the left third |
-| `window.leftTwoThirds` | — | Fill the left two thirds |
-| `window.rightThird` | — | Fill the right third |
-| `window.rightTwoThirds` | — | Fill the right two thirds |
-| `window.undo` | — | Undo the last window move, one step per window |
+| Action                  | Default           | Does                                           |
+| ----------------------- | ----------------- | ---------------------------------------------- |
+| `palette`               | `alt+space`       | Toggle the full apps-and-snippets palette      |
+| `snippets`              | `alt+shift+space` | Open the palette with snippets only            |
+| `window.left`           | `ctrl+alt+left`   | Fill the left half                             |
+| `window.right`          | `ctrl+alt+right`  | Fill the right half                            |
+| `window.top`            | `ctrl+alt+up`     | Fill the top half                              |
+| `window.bottom`         | `ctrl+alt+down`   | Fill the bottom half                           |
+| `window.maximize`       | `ctrl+alt+return` | Maximize the focused window                    |
+| `window.center`         | `ctrl+alt+c`      | Center without resizing                        |
+| `window.topLeft`        | —                 | Top-left quarter                               |
+| `window.topRight`       | —                 | Top-right quarter                              |
+| `window.bottomLeft`     | —                 | Bottom-left quarter                            |
+| `window.bottomRight`    | —                 | Bottom-right quarter                           |
+| `window.leftThird`      | —                 | Fill the left third                            |
+| `window.leftTwoThirds`  | —                 | Fill the left two thirds                       |
+| `window.rightThird`     | —                 | Fill the right third                           |
+| `window.rightTwoThirds` | —                 | Fill the right two thirds                      |
+| `window.undo`           | —                 | Undo the last window move, one step per window |
 
 Window commands act on the focused window and need Accessibility. All of them
 are also in the menu-bar item's "Window" submenu; thirds and undo ship unbound

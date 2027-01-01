@@ -30,13 +30,13 @@ Nilambar
 
 ## Front matter
 
-| Field | Required | Meaning |
-|---|---|---|
-| `keyword` | Yes | Trigger, e.g. `;sig`. Also searched in the palette |
-| `name` | No | Title in the palette, also searched. Defaults to `keyword` |
-| `type` | No | `text` (default) or `script` |
-| `script` | No | Path to an executable whose output is pasted. Overrides `type` and the body |
-| `format` | No | `text` (default) or `html`; see [HTML snippets](#html-snippets) |
+| Field     | Required | Meaning                                                                     |
+| --------- | -------- | --------------------------------------------------------------------------- |
+| `keyword` | Yes      | Trigger, e.g. `;sig`. Also searched in the palette                          |
+| `name`    | No       | Title in the palette, also searched. Defaults to `keyword`                  |
+| `type`    | No       | `text` (default) or `script`                                                |
+| `script`  | No       | Path to an executable whose output is pasted. Overrides `type` and the body |
+| `format`  | No       | `text` (default) or `html`; see [HTML snippets](#html-snippets)             |
 
 - One `key: value` per line. Matching quotes around a value are removed.
 - Files without front matter, without `keyword`, with an unknown `type` or
@@ -49,17 +49,18 @@ Nilambar
 Text snippets expand these at paste time — the moment you press `↩` or finish
 typing the keyword — not when the file is read:
 
-| Placeholder | Expands to |
-|---|---|
-| `{date}` | Local date, ISO 8601: `2026-11-06` |
-| `{time}` | Local 24-hour time: `14:05` |
+| Placeholder   | Expands to                                            |
+| ------------- | ----------------------------------------------------- |
+| `{date}`      | Local date, ISO 8601: `2026-11-06`                    |
+| `{time}`      | Local 24-hour time: `14:05`                           |
 | `{clipboard}` | Current plain-text clipboard (empty if there is none) |
-| `{uuid}` | A new v4 UUID |
+| `{uuid}`      | A new v4 UUID                                         |
 
 ```markdown
 ---
 keyword: ;now
 ---
+
 Logged at {date} {time}.
 ```
 
@@ -90,6 +91,7 @@ get the text as written, tags included.
 keyword: ;update
 format: html
 ---
+
 <h2>Status update</h2>
 
 <p>Your request has been <strong>received</strong>.</p>
@@ -106,10 +108,10 @@ format: html
 
 ## Using snippets
 
-| Way | How |
-|---|---|
-| Inline | Type the keyword in any app. It is deleted and replaced with the text |
-| Palette | `⌥Space` (everything) or `⌥⇧Space` (snippets only), select, `↩` |
+| Way     | How                                                                   |
+| ------- | --------------------------------------------------------------------- |
+| Inline  | Type the keyword in any app. It is deleted and replaced with the text |
+| Palette | `⌥Space` (everything) or `⌥⇧Space` (snippets only), select, `↩`       |
 
 - In the palette, a snippet matches by keyword or name, like applications.
   The exact keyword ranks first.
@@ -142,6 +144,7 @@ keyword: ;today
 name: Today
 type: script
 ---
+
 #!/usr/bin/env python3
 import datetime
 print(datetime.date.today().isoformat())
@@ -175,14 +178,14 @@ run from Terminal.
 
 ### Behavior
 
-| Case | Result |
-|---|---|
-| Exit 0 with output | Output pasted, minus one trailing newline |
-| Non-zero exit | Nothing pasted, beep, stderr logged |
-| Empty output or non-UTF-8 | Nothing pasted, beep |
-| Runs longer than 5 s | Killed, nothing pasted, beep |
-| You switch apps before it finishes | Nothing pasted, keyword kept, beep |
-| Inline trigger fails | Typed keyword stays in place |
+| Case                               | Result                                    |
+| ---------------------------------- | ----------------------------------------- |
+| Exit 0 with output                 | Output pasted, minus one trailing newline |
+| Non-zero exit                      | Nothing pasted, beep, stderr logged       |
+| Empty output or non-UTF-8          | Nothing pasted, beep                      |
+| Runs longer than 5 s               | Killed, nothing pasted, beep              |
+| You switch apps before it finishes | Nothing pasted, keyword kept, beep        |
+| Inline trigger fails               | Typed keyword stays in place              |
 
 - Runs in the background, so the keyboard never stalls.
 - A failure also shows its reason briefly near the bottom of the screen.
