@@ -1,41 +1,22 @@
 # Contributing to Heycast
 
-Developer notes. For what the app does, see [README.md](README.md).
+Developer notes. For what the app does, see [README.md](README.md). Setup, commands and conventions live in [AGENTS.md](AGENTS.md).
 
-## Requirements
+## Pull requests
 
-- macOS 15+ on Apple silicon (the scripts build `darwin/arm64` only)
-- Swift 6 toolchain (Command Line Tools suffice; Xcode is not required)
+1. Fork and create a branch.
+2. Make your change and pass the [Quality Gate](AGENTS.md#quality-gate).
+3. Open a pull request explaining what changed and why; user-facing changes need a `CHANGELOG.md` bullet.
 
-## Build & run
+Report bugs through [GitHub issues](https://github.com/ernilambar/heycast/issues).
 
-```sh
-make run               # debug build, install to /Applications, launch
-make test              # unit tests (Swift Testing)
-make bundle            # release .app, -macos-arm64.zip and SHA256SUMS under dist/
-make bundle-release    # the same, signed with the release identity only
-make stop              # quit a running instance
-make reset-permissions # clear TCC answers
-make dev-cert          # one-time: stable dev signing identity
-make release-cert      # one-time: the "Heycast" release identity
-make clean
-```
+## Architecture
 
-`./scripts/dev.sh --release` installs a release build the same way.
-
-The app is an accessory (`LSUIElement`) app: no Dock icon, one template-image
-status-bar item. The palette is a borderless `nonactivatingPanel` that can
-become key, so it takes focus without activating the app.
+The app is an accessory (`LSUIElement`) app: no Dock icon, one template-image status-bar item. The palette is a borderless `nonactivatingPanel` that can become key, so it takes focus without activating the app.
 
 ## Keymaps
 
-`KeymapAction` declares each shortcut. `AppConfig.resolvedKeymap()` validates
-`config.json` bindings; `AppDelegate.applyConfig()` re-resolves on every file
-change and re-registers only what differs.
-
-To add a command: a `KeymapAction` case with `defaultShortcut: nil`, an
-optional `menuTitle`, and a handler in `AppDelegate.perform(_:toggling:)`.
-Names stay flat dotted strings (`window.left`).
+`KeymapAction` declares each shortcut. `AppConfig.resolvedKeymap()` validates `config.json` bindings; `AppDelegate.applyConfig()` re-resolves on every file change and re-registers only what differs. To add a command, see [AGENTS.md](AGENTS.md#recipes).
 
 ## Permissions while developing
 
@@ -77,10 +58,6 @@ Dev writes your real file. The `Heycast Dev` Accessibility grant carries over
 across PRs while the dev identity is unchanged; if snippets or window actions
 do nothing, `make reset-permissions` and grant again.
 
-The CI gate is the [Quality Gate](AGENTS.md#quality-gate): `make test`,
-`npx @nilambar/flatlog@3.4.0 validate`, `make bundle`. A user-facing PR needs a
-`CHANGELOG.md` bullet.
-
 ## Back to the Homebrew release
 
 1. In Heycast Dev, turn off **Launch at Login** (a deleted app can leave a
@@ -110,11 +87,6 @@ The CI gate is the [Quality Gate](AGENTS.md#quality-gate): `make test`,
    ```sh
    cp ~/heycast-backup/config.json "$HOME/Library/Application Support/net.nilambar.heycast/"
    ```
-
-## Icon
-
-Edit `Resources/AppIcon.svg`, then run `./scripts/icon.sh` to regenerate the
-committed `AppIcon.icns`.
 
 ## Release signing
 
@@ -196,22 +168,19 @@ requirement and publishes the zip and `SHA256SUMS`.
 
 ## Layout
 
-| Path                  | Contents                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `Sources/Heycast/`    | the app, one concern per file, named for it (see [AGENTS.md](AGENTS.md#where-things-live)) |
-| `Tests/HeycastTests/` | Swift Testing suites for the pure logic                                                    |
-| `Resources/`          | `Info.plist` (version), `release-identity.txt`, app icon                                   |
-| `scripts/`            | build, bundle, signing and icon scripts; `Makefile` wraps them                             |
-| `.github/workflows/`  | `ci.yml` (tests, manual signing job), `release.yml` (tag release)                          |
-| `docs/`               | user references: keymaps, palette, snippets                                                |
+| Path                 | Contents                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `Sources/Heycast/`   | the app, one concern per file, named for it (see [AGENTS.md](AGENTS.md#where-things-live)) |
+| `Resources/`         | `Info.plist` (version), `release-identity.txt`, app icon                                   |
+| `scripts/`           | build, bundle, signing and icon scripts; `Makefile` wraps them                             |
+| `.github/workflows/` | `ci.yml` (tests, manual signing job), `release.yml` (tag release)                          |
+| `docs/`              | user references: keymaps, palette, snippets                                                |
 
 ## Tests
 
-`make test` covers pure logic only; panel, event tap, hotkey and TCC code are
-not unit-tested. Tests import the executable with `@testable`.
+Tests import the executable with `@testable`; see [AGENTS.md](AGENTS.md#quality-gate) for the gate and what is not unit-tested.
 
-CI runs flatlog and `make test` on `macos-15` for pushes to `main` and PRs,
-skipping docs-only changes.
+CI runs flatlog and `make test` on `macos-15` for pushes to `main` and PRs, skipping docs-only changes.
 
 ## Next
 
