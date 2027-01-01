@@ -29,7 +29,7 @@
 - Empty query: frequently and recently launched apps first, then the rest
   alphabetically, then snippets by keyword, then invalid files by filename,
   then built-in commands by name.
-- The panel grows from one to seven visible rows, then scrolls.
+- The panel keeps a fixed height of seven rows and scrolls beyond that.
 
 ## Commands
 

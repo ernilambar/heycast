@@ -107,8 +107,8 @@ resolve_sign_identity() {
 # signature of whichever copy was granted. A dev build and a release sharing
 # net.nilambar.heycast overwrite each other's install, and the surviving grant
 # shows ON in System Settings while AXIsProcessTrusted() returns false. Every
-# build not signed by the release identity therefore gets its own identifier,
-# name and Application Support folder, so the two never share a TCC entry.
+# build not signed by the release identity therefore gets its own identifier and
+# name, so the two never share a TCC entry. Application Support stays shared.
 resolve_bundle_variant() {
     bundle_id="$(plist_value CFBundleIdentifier)"
     bundle_name="$app_name"

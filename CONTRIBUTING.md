@@ -1,6 +1,6 @@
 # Contributing to Heycast
 
-Developer notes. For what the app does, see [README.md](README.md). Setup, commands and conventions live in [AGENTS.md](AGENTS.md).
+Developer notes. For what the app does, see [README.md](README.md). Setup, commands, architecture, conventions and permission gotchas live in [AGENTS.md](AGENTS.md).
 
 ## Pull requests
 
@@ -9,34 +9,6 @@ Developer notes. For what the app does, see [README.md](README.md). Setup, comma
 3. Open a pull request explaining what changed and why; user-facing changes need a `CHANGELOG.md` bullet.
 
 Report bugs through [GitHub issues](https://github.com/ernilambar/heycast/issues).
-
-## Architecture
-
-The app is an accessory (`LSUIElement`) app: no Dock icon, one template-image status-bar item. The palette is a borderless `nonactivatingPanel` that can become key, so it takes focus without activating the app.
-
-## Keymaps
-
-`KeymapAction` declares each shortcut. `AppConfig.resolvedKeymap()` validates `config.json` bindings; `AppDelegate.applyConfig()` re-resolves on every file change and re-registers only what differs. To add a command, see [AGENTS.md](AGENTS.md#recipes).
-
-## Permissions while developing
-
-The only grant is **Accessibility**: inline snippet expansion and the ⌘V sent
-after the palette copies a snippet.
-
-The Permissions tab opens the first time a command is blocked, or from the
-menu. Hotkeys need no grant; the event tap needs no Input Monitoring.
-
-- Prompts only appear for a bundled app in `/Applications`, not `swift run`.
-- TCC keys grants to the signature; ad-hoc builds re-prompt every time. Run
-  `make dev-cert` once for a stable "Heycast Dev" identity
-  (`HEYCAST_SIGN_IDENTITY` overrides it), then `make reset-permissions` and
-  grant again — the old grant still shows ON but no longer applies.
-- Builds not signed with the release identity ship as `Heycast Dev`
-  (`net.nilambar.heycast.dev`, `/Applications/Heycast Dev.app`), so dev and
-  release grants never collide. Files do not get the same separation:
-  `SupportDirectory` hardcodes `net.nilambar.heycast/`, so both share config,
-  snippets and usage.
-- `make reset-permissions` resets both the release and `.dev` identifiers.
 
 ## Testing a pull request
 
@@ -56,7 +28,7 @@ make run               # installs and launches Heycast Dev
 The backup matters when the PR changes the `config.json` format, since Heycast
 Dev writes your real file. The `Heycast Dev` Accessibility grant carries over
 across PRs while the dev identity is unchanged; if snippets or window actions
-do nothing, `make reset-permissions` and grant again.
+do nothing, run `tccutil reset All net.nilambar.heycast.dev` and grant again.
 
 ## Back to the Homebrew release
 
@@ -143,7 +115,7 @@ security import ~/.heycast/release/heycast.p12 -k login.keychain-db \
 ```sh
 make bundle-release
 codesign -d -r- dist/Heycast.app    # must equal Resources/release-identity.txt
-codesign -dv dist/Heycast.app       # must say Authority=Heycast
+codesign -dvv dist/Heycast.app      # must say Authority=Heycast
 ```
 
 The manual **signing** job in `ci.yml` does the same twice to prove it
@@ -164,24 +136,10 @@ One release per completed plan phase; semver, `0.x`. `CHANGELOG.md` uses
 
 The tag runs `release.yml`: after approval it checks the version and
 changelog, tests, signs with the release identity (never ad-hoc), verifies the
-requirement and publishes the zip and `SHA256SUMS`.
-
-## Layout
-
-| Path                 | Contents                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| `Sources/Heycast/`   | the app, one concern per file, named for it (see [AGENTS.md](AGENTS.md#where-things-live)) |
-| `Resources/`         | `Info.plist` (version), `release-identity.txt`, app icon                                   |
-| `scripts/`           | build, bundle, signing and icon scripts; `Makefile` wraps them                             |
-| `.github/workflows/` | `ci.yml` (tests, manual signing job), `release.yml` (tag release)                          |
-| `docs/`              | user references: keymaps, palette, snippets                                                |
-
-## Tests
-
-Tests import the executable with `@testable`; see [AGENTS.md](AGENTS.md#quality-gate) for the gate and what is not unit-tested.
-
-CI runs flatlog and `make test` on `macos-15` for pushes to `main` and PRs, skipping docs-only changes.
+requirement, publishes the zip and `SHA256SUMS`, and triggers the cask bump in
+`ernilambar/homebrew-tap`. The bump needs the `HOMEBREW_TAP_TOKEN` secret, a
+token with workflow scope on that repository.
 
 ## Next
 
-- More result sources: windows, files, system settings and commands
+- More result sources: windows and files

@@ -23,8 +23,6 @@ name; each value is a shortcut string.
 | `window.right`          | `ctrl+alt+right`  | Fill the right half                            |
 | `window.top`            | `ctrl+alt+up`     | Fill the top half                              |
 | `window.bottom`         | `ctrl+alt+down`   | Fill the bottom half                           |
-| `window.maximize`       | `ctrl+alt+return` | Maximize the focused window                    |
-| `window.center`         | `ctrl+alt+c`      | Center without resizing                        |
 | `window.topLeft`        | —                 | Top-left quarter                               |
 | `window.topRight`       | —                 | Top-right quarter                              |
 | `window.bottomLeft`     | —                 | Bottom-left quarter                            |
@@ -33,6 +31,8 @@ name; each value is a shortcut string.
 | `window.leftTwoThirds`  | —                 | Fill the left two thirds                       |
 | `window.rightThird`     | —                 | Fill the right third                           |
 | `window.rightTwoThirds` | —                 | Fill the right two thirds                      |
+| `window.maximize`       | `ctrl+alt+return` | Maximize the focused window                    |
+| `window.center`         | `ctrl+alt+c`      | Center without resizing                        |
 | `window.undo`           | —                 | Undo the last window move, one step per window |
 
 Window commands act on the focused window and need Accessibility. All of them
@@ -62,19 +62,19 @@ Join modifiers and one key with `+`: `cmd+shift+k`, `alt+space`, `ctrl+f1`.
 The **Shortcuts** tab (Settings → Shortcuts in the menu-bar item) lists every
 action with a recorder:
 
-- **Change** captures the next key combination. A bare key or a shift-only
+- **Change** (**Set** when unbound) captures the next key combination. A bare key or a shift-only
   combination is refused, because a global hotkey needs control, option or
   command to be safe.
 - **Remove** writes `""` and disables the action.
 - A shortcut owned by macOS (Spotlight, input sources, Mission Control,
-  screenshots, …) or one whose registration failed is marked with a warning and
-  a **Change shortcut** button. Registration success alone is not proof the key
+  screenshots, …) or one whose registration failed is marked with a warning;
+  use **Change** to pick another. Registration success alone is not proof the key
   is free, so the Shortcuts tab compares against the system's reserved list
   as well.
 
 ## Rules
 
-- A missing action uses its default. Quarter commands have none.
+- A missing action uses its default. Quarters, thirds and undo have none.
 - `""` disables an action.
 - Unknown action names are ignored and listed in the footer.
 - An invalid shortcut falls back to the action's default; its row in the
